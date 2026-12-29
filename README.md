@@ -1,137 +1,132 @@
-# 鲁棒 Capon 波束形成器 (MATLAB)
+# Robust Capon Beamforming：复现考古（Reproduction Archaeology）
 
-复现 Stoica, Wang & Li (2003) 的鲁棒 Capon 波束形成器（RCB）算法，包含论文全部数值算例。
+对一个经典论文条目做“可验证的复现考古”：固定文献版本、抽取主张、核对实现歧义、补做论文未覆盖的边界实验，并留下可重跑的证据。
 
-## 概述
+当前条目：Stoica–Wang–Li / Li–Stoica–Wang (2003) 的 Robust Capon Beamforming（RCB）。
 
-标准 Capon 波束形成器（SCB）在导向矢量精确已知时具有高分辨率和优良的干扰抑制能力，但当存在失配时性能急剧下降。RCB 将真实导向矢量约束在一个不确定集（球/椭球）内，通过协方差拟合直接估计信号功率，在较宽的参数范围内都能给出准确的估计。
+- 文献档案：[`paper.md`](paper.md)
+- 复现考古笔记：[`notes.md`](notes.md)
+- 主张—代码—实验审计表：[`audit.md`](audit.md)
+- 复现命令：[`REPRODUCE.md`](REPRODUCE.md)
+- 方法与模板：[`docs/methodology.md`](docs/methodology.md)
+- 来源与环境记录：[`docs/provenance.md`](docs/provenance.md)
+- 原课程作业材料：已归档至 `archive/course-deliverables/`
 
-## 功能
+## 项目定位
 
-- **SCB** — 标准 Capon 波束形成器基线
-- **RCB（拉格朗日乘子法）** — O(M³)，特征分解 + 一维二分法
-- **RCB（SDP）** — O(M⁶)，SeDuMi 半定规划求解（用于验证）
-- **缩放模糊校正** — 归一化导向矢量至 ‖a‖² = M，消除功率高估
-- **算法横向对比** — Python 实现 DAS、SCB、LSMI、ESB 和 RCB 对比
-- **仿真场景** — 复现论文全部数值算例：
-  - 功率 vs ε 扫描（K = 1~8 个干扰源）
-  - 无失配（Δ = 0°）和有失配（Δ = 0.2°）
-  - 波束方向图对比（SCB vs RCB）
+普通复现只关心“代码能跑、图能出来”。本项目额外记录：
 
-## 项目结构
+1. 论文多个版本（SPL 2003 快报、TSP 2003 长文、ICASSP 2003、2005 专著章节）的关系与引用口径；
+2. 论文未明确写出的参数、记号与实现约定；
+3. 代码与公式的逐项对应；
+4. 公式级测试、MATLAB/Python 交叉验证、有限快拍蒙特卡洛、边界失效分析；
+5. 哪些结论已复现、哪些只是部分复现、哪些未验证。
 
-```
-├── main_simulation.m           # 主脚本，运行全部场景
-├── config.m                    # 参数配置
+## 当前结论摘要
+
+- **理论协方差数值算例**（$\Delta=0^\circ/0.2^\circ$，$K=1\ldots8$）：SCB 在 $\Delta=0.2^\circ$ 时明显低估 SOI 功率（$K=1,3,8$ 约 $17.10/17.38/18.81\,\mathrm{dB}$），RCB 在较宽 $\epsilon/\epsilon_0$ 范围内恢复到 $20\,\mathrm{dB}$ 附近，与论文趋势一致。
+- **缩放模糊校正**：不校正时功率严重高估；归一化 $\|\hat{\mathbf{a}}\|^2=M$ 并同步缩放后恢复到 $20\,\mathrm{dB}$ 附近。
+- **对角加载等价**：数值验证 RCB 权重与 $(\mathbf{R}+\mu\mathbf{I})^{-1}\bar{\mathbf{a}}$ 同向（余弦相似度 $1.000000000000$），$\mu$ 为代码中的二分变量，对应论文 $\lambda$ 的倒数。
+- **椭球不确定集**：实现 `core/rcb_ellipsoid.m`；$\mathbf{C}=\epsilon\mathbf{I}$ 时与球形解误差 $\sim10^{-12}$，一般椭球约束与 KKT 残差 $\sim10^{-11}$。
+- **有限快拍蒙特卡洛**（$L=10\ldots200$，200 次试验，种子 `20261230`）：小快拍时 SCB 方差极大；RCB 在 $K=1,3$ 时接近 $20\,\mathrm{dB}$，但在 $K=8,L=10$ 时因样本协方差病态而明显偏低（约 $11.5$–$12.0\,\mathrm{dB}$）。这是本次复现中补充的边界发现。
+- **MATLAB/Python 一致性**：3 组样例的功率、乘子、导向矢量相对误差 $\sim10^{-14}$。
+- **未完成**：SeDuMi 未安装，SDP 对比尚未自动验证；论文图表逐点数字化待补。
+
+## 功能与代码结构
+
+```text
+├── README.md                   # 项目入口
+├── paper.md                    # 论文档案：版本、模型、公式与代码对应
+├── notes.md                    # 记号歧义、实现陷阱、实验记录、待办
+├── audit.md                    # 主张—代码—实验—结论审计表
+├── REPRODUCE.md                # 复现命令与环境
+├── Makefile                    # test / sim / finite / cross / plot-finite
+├── main_simulation.m           # 理论协方差全部场景
+├── main_finite_sample.m        # 有限快拍蒙特卡洛
+├── config.m                    # 仿真参数
+├── test_verify.m               # 基础验证（8 项）
+├── test_archaeology.m          # 考古新增验证（对角加载、椭球、KKT）
 ├── core/
 │   ├── steering_vector.m       # 均匀线阵导向矢量
 │   ├── generate_covariance.m   # 理论协方差矩阵
-│   ├── scb_power.m             # 标准 Capon 波束形成器
-│   ├── rcb_lagrange.m          # RCB 拉格朗日法 (O(M³))
-│   ├── rcb_sdp.m               # RCB 半定规划法 (O(M⁶))
-│   └── scaling_correction.m    # 导向矢量归一化
+│   ├── scb_power.m             # 标准 Capon
+│   ├── rcb_lagrange.m          # RCB 拉格朗日法（O(M³)）
+│   ├── rcb_ellipsoid.m         # 椭球不确定集 RCB
+│   ├── rcb_sdp.m               # RCB 半定规划（需 SeDuMi）
+│   └── scaling_correction.m    # 缩放模糊校正
 ├── sim/
-│   ├── run_power_vs_epsilon.m  # ε 扫描仿真
-│   └── run_beam_pattern.m      # 波束方向图仿真
+│   ├── run_power_vs_epsilon.m  # ε 扫描
+│   ├── run_beam_pattern.m      # 波束方向图
+│   ├── run_finite_sample.m     # 有限快拍蒙特卡洛
+│   ├── verify_cross_language.m # MATLAB/Python 交叉验证
+│   └── cross_language_eval.py  # Python 端入口
 ├── plot/
 │   ├── plot_power_vs_epsilon.m # 功率 vs ε 图
-│   └── plot_beam_pattern.m     # 波束方向图
-└── utils/
-    ├── db2pow.m, pow2db.m      # 单位转换
-    └── compute_epsilon0.m      # 最小不确定半径
+│   ├── plot_beam_pattern.m     # 波束方向图
+│   ├── plot_finite_sample.m    # 有限快拍图（MATLAB）
+│   └── plot_finite_sample.py   # 有限快拍图（Python，无头环境）
+├── utils/
+│   ├── db2pow.m, pow2db.m      # 单位转换
+│   └── compute_epsilon0.m      # 最小不确定半径
+├── docs/
+│   ├── methodology.md          # 复现考古方法与清单
+│   └── provenance.md           # 来源、环境、随机性记录
+├── archive/course-deliverables/# 原课程作业展示材料（历史归档）
+└── LICENSE                     # MIT
 ```
+
+## 快速开始
+
+```bash
+# 基础验证与考古验证
+matlab -batch "test_verify"
+matlab -batch "test_archaeology"
+
+# 理论协方差仿真（无显示环境自动跳过 MATLAB 绘图）
+matlab -batch "main_simulation"
+
+# 有限快拍蒙特卡洛 + Python 绘图
+matlab -batch "main_finite_sample"
+python plot/plot_finite_sample.py
+
+# MATLAB/Python 交叉验证（PYTHON 指向有 numpy 的解释器）
+PYTHON=/path/to/python matlab -batch "addpath('core','sim','plot','utils'); verify_cross_language()"
+```
+
+也可以用 `make test`、`make sim`、`make finite`、`make cross`、`make all`。完整说明见 `REPRODUCE.md`。
 
 ## 依赖
 
-- MATLAB R2020b 或更高版本
-- SeDuMi（可选，用于 SDP 求解）— `git clone https://github.com/SQLP/SeDuMi.git third_party/sedumi`
-- Python 3.9 或更高版本（可选，用于扩展绘图与算法对比）
-
-## 使用方法
-
-```matlab
->> main_simulation
-```
-
-输出图片保存至 `results/` 目录。
-
-运行基础验证：
-
-```bash
-matlab -batch "test_verify"
-```
-
-运行 Python 扩展实验：
-
-```bash
-python -m pip install -r requirements.txt
-python plot_extra_figures.py
-python sim/compare_algorithms.py
-```
-
-Python 生成的图片保存在 `results/extra_figures/` 和 `results/comparison/`。
+- MATLAB R2020b 或更高版本（本机验证 R2025a）
+- Python 3.9+，`numpy>=1.24`、`matplotlib>=3.7`
+- 可选：SeDuMi（SDP 交叉验证）
 
 ## 算法
 
-RCB 求解以下优化问题：
+RCB 求解
 
-```
-min_a  a'·R⁻¹·a    s.t.    ‖a − ā‖² = ε
-```
+$$
+\min_{\mathbf{a}}\ \mathbf{a}^H\mathbf{R}^{-1}\mathbf{a}
+\quad\text{s.t.}\quad
+\|\mathbf{a}-\bar{\mathbf{a}}\|^2=\epsilon.
+$$
 
-对 R 进行特征分解 R = V·D·V' 并变换到特征空间后，问题化为一维二分法：
+对 $\mathbf{R}$ 特征分解后化为一维二分：
 
-```
-g(μ) = Σ |z_i|² · (μ / (d_i + μ))² = ε
-```
+$$
+g(\mu)=\sum_i |z_i|^2\left(\frac{\mu}{d_i+\mu}\right)^2=\epsilon,
+\qquad
+\hat{\mathbf{a}}=V\,\mathrm{diag}\!\left(\frac{d_i}{d_i+\mu}\right)V^H\bar{\mathbf{a}}.
+$$
 
-求得导向矢量后，归一化至 ‖a‖² = M 以消除缩放模糊。
+随后归一化至 $\|\hat{\mathbf{a}}\|^2=M$ 以消除缩放模糊。注意代码中的 $\mu$ 是论文拉格朗日乘子 $\lambda$ 的倒数（见 `notes.md`）。
 
-## 仿真参数
+## 引用与许可
 
-| 参数 | 值 |
-|------|-----|
-| 阵元数 M | 10 |
-| 阵元间距 | λ/2 |
-| SOI 方向 | 10° |
-| SOI 功率 | 20 dB |
-| 干扰功率 | 40 dB |
-| 噪声 | Q = I |
-| 干扰方向 | −75°, −60°, −45°, −30°, −10°, 25°, 35°, 50° |
-| 失配角度 | 0°, 0.2° |
+若使用本仓库的代码或笔记，请引用原始论文：
 
-## 仿真结果
+> P. Stoica, Z. Wang, J. Li, "Robust Capon Beamforming," *IEEE Signal Processing Letters*, 10(6), 172–175, 2003.
 
-### 场景 A：无失配（Δ = 0°）
+> J. Li, P. Stoica, Z. Wang, "On robust Capon beamforming and diagonal loading," *IEEE Transactions on Signal Processing*, 51(7), 1702–1715, 2003.
 
-SCB 本身已准确（20.00 dB = 真实值）。RCB 在 ε 增大时轻微高估（ε = 0.5 时约 22 dB），这是换取鲁棒性的代价。
-
-### 场景 B：有失配（Δ = 0.2°）
-
-| K（干扰数） | SCB（失配） | RCB（ε = 0.1ε₀） | RCB（ε = 1.5ε₀） | 真实值 |
-|-------------|-----------|------------------|------------------|-------|
-| 1 | 17.10 dB | 19.35 dB | 20.01 dB | 20 dB |
-| 3 | 17.38 dB | 19.54 dB | 20.02 dB | 20 dB |
-| 8 | 18.81 dB | 19.99 dB | 20.06 dB | 20 dB |
-
-SCB 低估 SOI 功率 1~3 dB，且干扰数越少（$K$ 越小）退化越严重。RCB 在 ε/ε₀ ≈ 0.5~3.0 的宽范围内都能恢复接近真实的功率估计。
-
-当前仿真使用理论协方差矩阵，主要验证算法公式与论文数值趋势；尚未引入有限快拍采样和蒙特卡洛统计。
-
-### 波束方向图（K = 3, Δ = 0.2°, ε = 2ε₀）
-
-| 指标 | SCB | RCB |
-|------|-----|-----|
-| SOI 方向 (10°) 增益 | −27.02 dB | −21.76 dB |
-| 最近干扰 (−10°) 增益 | −12.19 dB | −42.36 dB |
-| 旁瓣区域平均 | −27.70 dB | −54.31 dB |
-
-RCB 在保持 SOI 增益的同时，干扰抑制和旁瓣抑制均远优于 SCB。
-
-### SDP vs Lagrange
-
-两者差异仅 1.4×10⁻⁴ dB，验证了 SDP 公式化的正确性。Lagrange 法快约 600 倍（0.001s vs 0.57s），实际应用应选 Lagrange 法。
-
-## 参考文献
-
-Stoica, P., Wang, Z., & Li, J. (2003). Robust Capon beamforming. *IEEE Signal Processing Letters*, 10(6), 172–175.
+本仓库代码与文档以 MIT 许可证发布，见 `LICENSE`。

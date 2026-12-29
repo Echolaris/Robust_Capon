@@ -1,8 +1,9 @@
-# Output results
-results/
-
-# Documentation (keep README)
-Todo.md
+# Output results (keep the finite-sample summary and figure as evidence)
+results/*
+!results/finite_sample/
+results/finite_sample/*
+!results/finite_sample/summary.csv
+!results/finite_sample/finite_sample_power.png
 
 # Third-party solvers
 third_party/sedumi/
@@ -12,24 +13,8 @@ third_party/sedumi/
 *.swp
 *.log
 
-# Ad-hoc test files
-test_k8.m
-test_run_k8.m
-
-# Python cache
+# Python
+.venv/
 __pycache__/
 *.pyc
 *.pyo
-
-# Ad-hoc working scripts (not part of the core project)
-scripts/
-
-# Working projects directory
-projects/
-
-# Report drafts (final versions live in presentation/reports/)
-figure_captions.md
-report_tables.md
-report_tables.xlsx
-总结报告.md
-专业文献阅读报告.md

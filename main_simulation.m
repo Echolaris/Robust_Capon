@@ -10,6 +10,7 @@ close all; clear; clc;
 
 % Suppress figure windows - save directly to files
 set(groot, 'defaultFigureVisible', 'off');
+do_plot = usejava('desktop') || ~isempty(getenv('DISPLAY'));
 
 % Add paths
 addpath('core', 'sim', 'plot', 'utils');
@@ -51,8 +52,10 @@ delta = 0;
 for K = params.K_list
     fprintf('  K = %d ... ', K);
     results = run_power_vs_epsilon(params, delta, K);
-    plot_power_vs_epsilon(results, params, sprintf('Delta0_K%d', K));
-    close all;
+    if do_plot
+        plot_power_vs_epsilon(results, params, sprintf('Delta0_K%d', K));
+        close all;
+    end
     fprintf('done\n');
 end
 
@@ -61,8 +64,10 @@ K_rep = 3;
 eps_rep = 0.1;
 fprintf('  Beam pattern: K=%d, epsilon=%.2f ... ', K_rep, eps_rep);
 bp_results = run_beam_pattern(params, delta, K_rep, eps_rep);
-plot_beam_pattern(bp_results, params, sprintf('Delta0_K%d_eps%.2f', K_rep, eps_rep));
-close all;
+if do_plot
+    plot_beam_pattern(bp_results, params, sprintf('Delta0_K%d_eps%.2f', K_rep, eps_rep));
+    close all;
+end
 fprintf('done\n');
 
 fprintf('\n');
@@ -78,8 +83,10 @@ delta = 0.2;
 for K = params.K_list
     fprintf('  K = %d ... ', K);
     results = run_power_vs_epsilon(params, delta, K);
-    plot_power_vs_epsilon(results, params, sprintf('Delta02_K%d', K));
-    close all;
+    if do_plot
+        plot_power_vs_epsilon(results, params, sprintf('Delta02_K%d', K));
+        close all;
+    end
     fprintf('done (epsilon0 = %.4f)\n', epsilon0_val);
 end
 
@@ -91,9 +98,11 @@ for ei = 1:length(eps_values)
     fprintf('  Beam pattern: K=%d, epsilon=%.4f (eps/eps0=%.1f) ... ', ...
         K_rep, eps_rep, eps_rep/epsilon0_val);
     bp_results = run_beam_pattern(params, delta, K_rep, eps_rep);
-    plot_beam_pattern(bp_results, params, ...
-        sprintf('Delta02_K%d_eps_ratio%.1f', K_rep, eps_rep/epsilon0_val));
-    close all;
+    if do_plot
+        plot_beam_pattern(bp_results, params, ...
+            sprintf('Delta02_K%d_eps_ratio%.1f', K_rep, eps_rep/epsilon0_val));
+        close all;
+    end
     fprintf('done\n');
 end
 

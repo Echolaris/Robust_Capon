@@ -1,0 +1,100 @@
+# 复现考古笔记：实现约定、歧义与差异
+
+## 1. 记号与参数约定
+
+- 导向矢量：`steering_vector.m` 使用
+  $$
+  a_n=\exp\bigl(-j2\pi(d/\lambda)\sin\theta\cdot n\bigr),\quad n=0,\ldots,M-1,
+  $$
+  半波长时与论文的 $[1,e^{-j\pi\sin\theta},\ldots]^T$ 一致。若换成 $+j$ 约定，波束方向图会左右翻转，但功率估计不受影响。
+- 协方差矩阵包含 SOI 分量（$\sigma_0^2\mathbf{a}_0\mathbf{a}_0^H$ 在 $\mathbf{R}$ 内）。有些文献做自适应训练时会把 SOI 从样本协方差中剔除；本题/论文的数值算例包含 SOI，代码与此一致。有限快拍实验也按包含 SOI 的 $\mathbf{R}$ 生成快拍。
+- 噪声功率：`noise_power_dB = 0` 表示 $\mathbf{Q}=\mathbf{I}$；SOI 功率 $20\,\mathrm{dB}$、干扰功率 $40\,\mathrm{dB}$ 均为线性功率取 dB。
+- 功率与 dB：`pow2db(x)=10log10(x)`，`db2pow` 为其逆；`pow2db` 对非正值有下限保护。
+
+## 2. 论文未明说或容易踩坑的地方
+
+1. **拉格朗日乘子的倒数关系**：`core/rcb_lagrange.m` 里的变量 `mu` 满足
+   $$
+   g(\mu)=\sum_i |z_i|^2\left(\frac{\mu}{d_i+\mu}\right)^2=\epsilon,\qquad
+   \hat{\mathbf{a}}=V\,\mathrm{diag}\!\left(\frac{d_i}{d_i+\mu}\right)V^H\bar{\mathbf{a}}.
+   $$
+   与论文中的 $\lambda$ 对照可得 $\mu=1/\lambda$（论文形式为
+   $\hat{\mathbf{a}}=\bar{\mathbf{a}}-(\mathbf{I}+\lambda\mathbf{R})^{-1}\bar{\mathbf{a}}$，
+   $\sum_i\rho_i/(1+\lambda\gamma_i)^2=\epsilon$）。读代码或对照公式时不要把 `mu` 当成论文的 $\lambda$。
+2. **缩放模糊**：优化问题对 $(\sigma^2,\mathbf{a})$ 存在尺度自由度；不校正时 $\tilde\sigma^2$ 会严重高估。仓库用已知范数 $\|\mathbf{a}\|^2=M$ 归一化，并同步把功率乘以 $\|\hat{\mathbf{a}}\|^2/M$。这是论文数值结果能对上 $20\,\mathrm{dB}$ 的关键，不能省略。
+3. **$\epsilon$ 的边界**：代码假设 $0<\epsilon<\|\bar{\mathbf{a}}\|^2$。当 $\epsilon\ge\|\bar{\mathbf{a}}\|^2$ 时约束不活跃，理论上应退化为 SCB/无约束解；当前 `rcb_lagrange.m` 用倍增上界并在 $>10^{15}$ 时告警，未严格实现该退化分支。论文数值实验的 $\epsilon$ 都远小于 $\|\bar{\mathbf{a}}\|^2=M=10$，但工程使用时要补。`rcb_ellipsoid.m` 对 $\|b\|^2\le1$ 的情形有显式退化分支。
+4. **$\epsilon=0$**：`rcb_lagrange.m` 显式返回 SCB 解（`a_hat=a_bar`）；`run_power_vs_epsilon.m` 在 $\Delta=0$ 时跳过 $\epsilon=0$，避免退化点。`test_verify.m` 的第 7 项专门验证这一退化。
+5. **样本协方差与快拍数**：有限快拍实验用
+   $$
+   \hat{\mathbf{R}}=\frac{1}{L}\sum_{l=1}^{L}\mathbf{x}_l\mathbf{x}_l^H,\qquad
+   \mathbf{x}_l\sim\mathcal{CN}(\mathbf{0},\mathbf{R}),
+   $$
+   由 $\mathbf{R}$ 的 Cholesky 因子生成。$L=M=10$ 时 $\hat{\mathbf{R}}$ 接近奇异，SCB/RCB 方差都很大；这与论文“小样本”叙述方向一致，但具体数值依赖 $L$、$K$ 和随机种子，不能把单次结果当成论文图的精确复现。
+6. **SDP 与 SeDuMi**：`core/rcb_sdp.m` 用两个 Hermitian PSD 块和等式约束建模，依赖 SeDuMi；当前环境未安装，`main_simulation.m` 会跳过该对比。若安装后需检查 `K.scomplex` 约定、复数等式约束的实/虚部写法以及目标函数缩放。
+7. **特征值排序与数值误差**：MATLAB `eig` 与 Python `np.linalg.eigh` 都返回升序特征值；但特征向量相位不唯一，比较导向矢量时应比较重构后的向量而不是特征向量本身。交叉验证采用 $a_{\mathrm{hat}}$ 的相对误差和功率相对误差。
+8. **功率平均方式**：有限快拍汇总对每次试验先算 dB 再取均值/标准差；若需要线性域平均功率，应改为对线性功率取均值后再转 dB，并注明口径。
+
+## 3. 论文版本差异与 lineage
+
+- 短稿（SPL 2003）是 4 页快报，给出 RCB 基本思想、拉格朗日/SDP 求解和数值示例；长文（TSP 2003）给出更完整的理论分析、与对角加载的等价关系和更多数值结果。本仓库当前公式和实验设置主要对齐短稿/长文的共同部分，但 README 和代码中没有逐条标注每条公式来自哪一篇。
+- 后续工作（对角线加载、worst-case optimization、SOCP/SDP 鲁棒波束形成等）把 RCB 放在更一般的鲁棒优化框架下；本仓库暂未纳入这些对照，只在 `sim/compare_algorithms.py` 里对比了 LSMI、ESB、DAS 等启发式方法。
+- 待补：查 IEEE Xplore 上的 comment/erratum、作者后续论文以及“scaling ambiguity”相关的专门讨论，并把检索记录写入本文件。
+
+## 4. 本次新增实验记录
+
+### 4.1 有限快拍蒙特卡洛
+
+命令：
+
+```bash
+matlab -batch "main_finite_sample"
+python plot/plot_finite_sample.py   # 无 MATLAB 图形环境时绘图
+```
+
+设置：$M=10$，$\Delta=0.2^\circ$，$K\in\{1,3,8\}$，快拍 $L\in\{10,20,50,100,200\}$，每个 $(K,L)$ 做 200 次蒙特卡洛，$\epsilon/\epsilon_0\in\{0.5,1.5\}$，随机种子 `20261230`（MATLAB `rng(seed,'twister')`）。
+
+结果摘要（均值，dB）：
+
+| $K$ | $L$ | SCB（失配） | SCB（真实导向） | RCB（$0.5\epsilon_0$） | RCB（$1.5\epsilon_0$） |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 10 | 4.88 | 7.54 | 19.08 | 19.33 |
+| 1 | 50 | 16.17 | 19.09 | 19.86 | 19.87 |
+| 1 | 200 | 16.89 | 19.81 | 19.98 | 19.99 |
+| 3 | 10 | 4.33 | 7.44 | 17.85 | 18.13 |
+| 3 | 50 | 16.46 | 19.06 | 19.68 | 19.69 |
+| 3 | 200 | 17.16 | 19.80 | 19.95 | 19.96 |
+| 8 | 10 | 6.22 | 7.64 | 11.51 | 12.02 |
+| 8 | 50 | 17.86 | 19.09 | 19.22 | 19.25 |
+| 8 | 200 | 18.59 | 19.79 | 19.84 | 19.88 |
+
+完整数据见 `results/finite_sample/summary.csv`（不纳入 git）。观察：小快拍时 SCB 严重低估且方差大；RCB 在 $K=1,3$ 时接近真实功率，但 $K=8,L=10$ 时因快拍数等于阵元数、样本协方差病态，RCB 也明显失效。这个边界值得在后续与论文图对照时单独说明。
+
+### 4.2 MATLAB/Python 交叉验证
+
+命令：
+
+```bash
+PYTHON=/path/to/python matlab -batch "addpath('core','sim','plot','utils'); verify_cross_language()"
+```
+
+三组样例（$\Delta=0.2^\circ$，$\epsilon/\epsilon_0=1.5,0.5$；$\Delta=0^\circ$，$\epsilon=0.2$）的功率、乘子和导向矢量相对误差均在 $10^{-14}$ 量级，全部通过。脚本保存在 `sim/verify_cross_language.m` 与 `sim/cross_language_eval.py`。
+
+### 4.3 对角加载与椭球不确定集
+
+命令：
+
+```bash
+matlab -batch "test_archaeology"
+```
+
+- Test 1：RCB 权重与对角加载权重 $(\mathbf{R}+\mu\mathbf{I})^{-1}\bar{\mathbf{a}}$ 的余弦相似度为 $1.000000000000$，验证了“RCB 等价于精确确定加载量的对角加载”这一论文主张；加载量 $\mu$ 等于 `rcb_lagrange` 返回的二分变量。
+- Test 2：$\mathbf{C}=\epsilon\mathbf{I}$ 时 `rcb_ellipsoid` 与 `rcb_lagrange` 的导向矢量、功率相对误差分别为 $1.02\times10^{-12}$、$3.50\times10^{-13}$；椭球乘子满足 $\mu_{\mathrm{ell}}=\mu_{\mathrm{sphere}}/\epsilon$（相对误差 $1.1\times10^{-10}$）。
+- Test 3：随机正定椭球 $\mathbf{C}$ 下，约束值误差 $2.66\times10^{-11}$，一阶最优性条件相对残差 $2.37\times10^{-11}$。
+
+## 5. 后续待办
+
+- 把论文图中的数值读数与当前结果做逐点对照表，标出差异来源（读数误差、参数差异、公式约定）。
+- 安装 SeDuMi 后补 SDP vs Lagrange 的自动对比与 `test_verify.m` 覆盖。
+- 有限快拍实验扩展：更多种子、置信区间、SOI 从训练协方差剔除的变体、对角线加载预处理。
+- 对 $\epsilon\ge\|\bar{\mathbf{a}}\|^2$ 的退化分支做严格实现与测试。
+- 增加椭球不确定集的论文算例或独立构造算例，与球形结果做系统性对比。
