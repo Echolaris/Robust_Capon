@@ -1,13 +1,13 @@
-# Robust Capon Beamforming：复现考古（Reproduction Archaeology）
+# Robust Capon Beamforming：复现
 
-关键词 / Topics：`robust-capon`、`beamforming`、`reproduction`、`reproducibility`、`paper-audit`、`reproduction-archaeology`、`signal-processing`、`matlab`、`python`
+关键词 / Topics：`robust-capon`、`beamforming`、`robust-adaptive-beamforming`、`array-processing`、`reproduction`、`reproducibility`、`signal-processing`、`matlab`、`python`
 
-对一个经典论文条目做“可验证的复现考古”：固定文献版本、抽取主张、核对实现歧义、补做论文未覆盖的边界实验，并留下可重跑的证据。
+复现 Robust Capon Beamforming（RCB，2003）论文：给出可运行的 MATLAB/Python 实现、数值实验与公式级验证，并整理原文未写明的实现约定与边界情形。
 
 当前条目：Stoica–Wang–Li / Li–Stoica–Wang (2003) 的 Robust Capon Beamforming（RCB）。
 
 - 文献档案：[`paper.md`](paper.md)
-- 复现考古笔记：[`notes.md`](notes.md)
+- 复现笔记：[`notes.md`](notes.md)
 - 主张—代码—实验审计表：[`audit.md`](audit.md)
 - 复现命令：[`REPRODUCE.md`](REPRODUCE.md)
 - 方法与模板：[`docs/methodology.md`](docs/methodology.md)
@@ -65,7 +65,7 @@
 ├── main_tsp.m                  # TSP 2003 Fig. 1–9 统一入口
 ├── config.m                    # 仿真参数
 ├── test_verify.m               # 基础验证（9 项）
-├── test_archaeology.m          # 考古新增验证（对角加载、椭球、平坦椭球、KKT、SDP，7 项）
+├── test_archaeology.m          # 补充验证（对角加载、椭球、平坦椭球、KKT、SDP，7 项）
 ├── core/
 │   ├── steering_vector.m       # 均匀线阵导向矢量
 │   ├── generate_covariance.m   # 理论协方差矩阵
@@ -125,7 +125,7 @@ MATLAB 是主实现：`core/` 里的求解器、`main_*.m` 和 `sim/run_*.m` 都
 # 建议先激活虚拟环境（如 source .venv/bin/activate）
 python3 -m pip install -r requirements.txt
 
-# 1) 基础验证与考古验证
+# 1) 基础验证与补充验证
 make test test-arch
 
 # 2) TSP 长文 Fig. 1–9 实验 + 读图对照 + 绘图
@@ -140,7 +140,7 @@ make plot-tsp PYTHON=python3   # 需要 numpy/matplotlib
 如果使用虚拟环境或指定解释器，把 `PYTHON` 换成对应路径。逐条命令如下：
 
 ```bash
-# 基础验证与考古验证
+# 基础验证与补充验证
 matlab -batch "test_verify"
 matlab -batch "test_archaeology"
 

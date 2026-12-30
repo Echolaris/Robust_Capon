@@ -3,9 +3,9 @@
 ## 1. 代码仓库
 
 - 仓库：`https://github.com/Echolaris/Robust_Capon`
-- 考古工作开始时的 commit：`4ad9c94`（"Fix corrected RCB power and add algorithm benchmarks"）
+- 复现工作开始时的 commit：`4ad9c94`（"Fix corrected RCB power and add algorithm benchmarks"）
 - 工作日期：2026-12-30
-- 原始用途：课程作业；现已整理为复现考古项目，课程展示材料移至 `archive/course-deliverables/`
+- 原始用途：课程作业；现已整理为复现项目，课程展示材料移至 `archive/course-deliverables/`
 
 ## 2. 论文来源
 
