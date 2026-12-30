@@ -1,0 +1,15 @@
+experiment,quantity,condition,mean,std
+fig6,RCB_eps0.1_peak_dB,-35,30.031243,0.110445
+fig6,SCB_peak_dB,-35,17.221371,0.466296
+fig6,RCB_eps0.1_peak_dB,-15,15.075623,0.108295
+fig6,SCB_peak_dB,-15,12.520749,0.771218
+fig6,RCB_eps0.1_peak_dB,0,40.111819,0.108549
+fig6,SCB_peak_dB,0,15.472969,1.442809
+fig6,RCB_eps0.1_peak_dB,10,35.197809,0.203086
+fig6,SCB_peak_dB,10,15.812142,1.242938
+fig6,RCB_eps0.1_peak_dB,40,20.072243,0.202213
+fig6,SCB_peak_dB,40,14.998617,1.171655
+fig8,flat_pattern_max_dB,1,29.811384,3.802902
+fig8,sphere_pattern_max_dB,1,1.070008,0.041479
+fig8,flat_pattern_max_dB,8,10.215950,1.008253
+fig8,sphere_pattern_max_dB,8,4.876140,1.449656

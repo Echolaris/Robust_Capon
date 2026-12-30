@@ -24,7 +24,7 @@ def read_csv(path):
     rows = []
     with open(path, newline='') as f:
         for row in csv.DictReader(f):
-            rows.append({k: (float(v) if k not in ('K', 'snapshots', 'trials', 'n_fail') else int(float(v)))
+            rows.append({k: (float(v) if k not in ('K', 'snapshots', 'trials', 'n_seeds', 'n_fail') else int(float(v)))
                          for k, v in row.items()})
     return rows
 

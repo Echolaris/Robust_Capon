@@ -4,6 +4,9 @@ results/*
 results/finite_sample/*
 !results/finite_sample/summary.csv
 !results/finite_sample/finite_sample_power.png
+!results/finite_sample_seeds/
+results/finite_sample_seeds/*
+!results/finite_sample_seeds/summary.csv
 !results/tsp/
 results/tsp/*
 !results/tsp/*.csv

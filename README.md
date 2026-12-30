@@ -48,7 +48,7 @@
 | TSP Fig. 7 平坦椭球 vs 球形 | flat 约 $20\,\mathrm{dB}$ | flat $19.6$–$20.4\,\mathrm{dB}$ | `results/tsp/fig7_ellipsoid_k.csv` |
 | TSP Fig. 9 功率 vs 快拍数 | $K=1/8$ 曲线 | 与图中一致（如 $K=8,N=100$ flat $20.0\,\mathrm{dB}$） | `results/tsp/fig9_snapshots.csv` |
 | 读图锚点对照 | — | 67 个可比点，绝对差中位 $0.17\,\mathrm{dB}$，最大 $3.79\,\mathrm{dB}$ | `results/tsp/paper_comparison.csv` |
-| 有限快拍边界 | 小快拍 RCB 仍稳健 | $K=8,L=10$ 时 RCB 约 $11.5$–$12.0\,\mathrm{dB}$（失效边界） | `results/finite_sample/summary.csv`、`notes.md` 第 4 节 |
+| 有限快拍边界 | 小快拍 RCB 仍稳健 | $K=8,L=10$ 时 RCB 约 $11.5$–$12.0\,\mathrm{dB}$（失效边界）；多种子 95% CI 见 `results/finite_sample_seeds/summary.csv` | `results/finite_sample/summary.csv`、`notes.md` 第 4 节 |
 | $N<M$ 的 RCB | 论文图中约 $7$–$9\,\mathrm{dB}$ | 按式 (24) 在秩亏 $\hat{\mathbf{R}}$ 上无解，记录 NaN | `notes.md` 第 6 节、`audit.md` A13 |
 
 ## 功能与代码结构
@@ -59,9 +59,10 @@
 ├── notes.md                    # 记号歧义、实现陷阱、实验记录、待办
 ├── audit.md                    # 主张—代码—实验—结论审计表
 ├── REPRODUCE.md                # 复现命令与环境
-├── Makefile                    # test / test-arch / sim / finite / cross / tsp / plot-tsp / plot-finite / all
+├── Makefile                    # test / test-arch / sim / finite / finite-seeds / cross / tsp / plot-tsp / plot-finite / seed-sens / all
 ├── main_simulation.m           # 理论协方差全部场景
 ├── main_finite_sample.m        # 有限快拍蒙特卡洛
+├── main_finite_sample_seeds.m  # 多种子有限快拍蒙特卡洛
 ├── config.m                    # 仿真参数
 ├── test_verify.m               # 基础验证（9 项）
 ├── test_archaeology.m          # 考古新增验证（对角加载、椭球、平坦椭球、KKT、SDP，7 项）
@@ -78,6 +79,7 @@
 │   ├── run_power_vs_epsilon.m  # ε 扫描
 │   ├── run_beam_pattern.m      # 波束方向图
 │   ├── run_finite_sample.m     # 有限快拍蒙特卡洛
+│   ├── run_tsp_seed_sensitivity.m # Fig. 6/8 种子敏感性
 │   ├── run_tsp_fig1_3.m        # TSP Fig. 1/3：功率 vs 快拍数
 │   ├── run_tsp_fig5.m          # TSP Fig. 5：固定对角加载 vs RCB
 │   ├── run_tsp_fig6.m          # TSP Fig. 6：五信号成像
@@ -148,7 +150,7 @@ PYTHON=/path/to/python python sim/compare_paper_figures.py
 PYTHON=/path/to/python python plot/plot_tsp_figures.py
 ```
 
-也可以用 `make test`、`make sim`、`make finite`、`make cross`、`make tsp`、`make plot-tsp`、`make all`。完整说明见 `REPRODUCE.md`。课程阶段的可选脚本：`plot_extra_figures.py`（`make extra-figures`）与 `sim/compare_algorithms.py`（`make compare-algorithms`），输出到 `results/extra_figures/`、`results/comparison/`。
+也可以用 `make test`、`make test-arch`、`make sim`、`make finite`、`make finite-seeds`、`make cross`、`make tsp`、`make plot-tsp`、`make seed-sens`、`make all`。完整说明见 `REPRODUCE.md`。课程阶段的可选脚本：`plot_extra_figures.py`（`make extra-figures`）与 `sim/compare_algorithms.py`（`make compare-algorithms`），输出到 `results/extra_figures/`、`results/comparison/`。
 
 ## 依赖
 

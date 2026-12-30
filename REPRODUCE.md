@@ -37,9 +37,10 @@ matlab -batch "main_simulation"
 
 ```bash
 matlab -batch "main_finite_sample"
+make finite-seeds      # 5 个种子的重复实验（含 95% 置信区间列）
 ```
 
-默认参数：$K\in\{1,3,8\}$，$L\in\{10,20,50,100,200\}$，每个 $(K,L)$ 200 次试验，$\Delta=0.2^\circ$，$\epsilon/\epsilon_0\in\{0.5,1.5\}$，随机种子 `20261230`。结果写入 `results/finite_sample/summary.csv` 和 `summary.mat`。
+默认参数：$K\in\{1,3,8\}$，$L\in\{10,20,50,100,200\}$，每个 $(K,L)$ 200 次试验，$\Delta=0.2^\circ$，$\epsilon/\epsilon_0\in\{0.5,1.5\}$，随机种子 `20261230`。结果写入 `results/finite_sample/summary.csv`（含 `*_ci95` 列）和 `summary.mat`。多种子实验写入 `results/finite_sample_seeds/summary.csv`。
 
 无 MATLAB 图形环境时用 Python 绘图：
 
@@ -56,6 +57,8 @@ PYTHON=/path/to/python matlab -batch "addpath('core','sim','plot','utils'); veri
 ```
 
 `PYTHON` 需指向已安装 `numpy` 的 Python；省略时使用环境变量 `PYTHON` 或 `python3`。结果保存在 `results/cross_language/`。
+
+Fig. 6/8 种子敏感性：`make seed-sens` 运行 `sim/run_tsp_seed_sensitivity.m`，结果保存到 `results/tsp/seed_sensitivity.csv`。
 
 ## 5. TSP 2003 Fig. 1–9 实验
 
