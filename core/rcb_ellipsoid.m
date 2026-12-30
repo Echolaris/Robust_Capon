@@ -41,46 +41,52 @@ z_abs2 = abs(z).^2;
 
 g = @(mu) sum(z_abs2 .* (mu ./ (d + mu)).^2);
 
-% 约束为 1；先检查是否在边界上
-if norm(b_bar)^2 <= 1
-    b_raw = b_bar;
-    mu_opt = 0;
-    sigma2_tilde = 1 / real(b_bar' * (R_eff \ b_bar));
-    converged = true;
-else
-    mu_high = 1;
-    while g(mu_high) < 1
-        mu_high = mu_high * 2;
-        if mu_high > 1e15
-            warning('约束不活跃或数值上无法满足');
-            break;
-        end
-    end
-    mu_low = 0;
-    tol = 1e-10;
-    max_iter = 1000;
-    converged = false;
-    for iter = 1:max_iter
-        mu_mid = (mu_low + mu_high) / 2;
-        g_mid = g(mu_mid);
-        if abs(g_mid - 1) < tol
-            converged = true;
-            break;
-        end
-        if g_mid < 1
-            mu_low = mu_mid;
-        else
-            mu_high = mu_mid;
-        end
-    end
-    if ~converged
-        warning('Bisection did not converge after %d iterations', max_iter);
-    end
-    mu_opt = (mu_low + mu_high) / 2;
-    x = z .* d ./ (d + mu_opt);
-    b_raw = Ve * x;
-    sigma2_tilde = 1 / real(sum(abs(x).^2 ./ d));
+% 论文式 (36)：要求 a_bar' C^{-1} a_bar > 1，否则不确定集包含原点，
+% RCB 问题有平凡解 a = 0，功率估计无界（此时不应继续求解）。
+b_bar_norm2 = real(b_bar' * b_bar);
+if b_bar_norm2 <= 1 + 1e-12
+    error('rcb_ellipsoid:trivialSolution', ...
+        ['a_bar'' * C^{-1} * a_bar = %.6g <= 1; the ellipsoid contains the ' ...
+         'origin and the RCB problem has the trivial solution a = 0 ' ...
+         '(paper Eq. (36)).'], b_bar_norm2);
 end
+
+% 约束为 1，且在边界上
+mu_high = 1;
+while g(mu_high) < 1
+    mu_high = mu_high * 2;
+    if mu_high > 1e15
+        error('rcb_ellipsoid:noUpperBound', ...
+            'Failed to bracket g(mu) = 1 below mu = 1e15.');
+    end
+end
+mu_low = 0;
+tol = 1e-10;
+max_iter = 1000;
+converged = false;
+for iter = 1:max_iter
+    mu_mid = (mu_low + mu_high) / 2;
+    g_mid = g(mu_mid);
+    if abs(g_mid - 1) < tol
+        converged = true;
+        break;
+    end
+    if g_mid < 1
+        mu_low = mu_mid;
+    else
+        mu_high = mu_mid;
+    end
+end
+if ~converged
+    warning('Bisection did not converge after %d iterations', max_iter);
+end
+mu_opt = (mu_low + mu_high) / 2;
+x = z .* d ./ (d + mu_opt);
+b_raw = Ve * x;
+terms = zeros(size(d));
+nz = d > 0;
+terms(nz) = abs(x(nz)).^2 ./ d(nz);
+sigma2_tilde = 1 / real(sum(terms));
 
 % 变回原坐标并做缩放校正
 a_raw = C_half * b_raw;

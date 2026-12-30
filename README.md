@@ -31,7 +31,9 @@
 - **有限快拍蒙特卡洛**（$L=10\ldots200$，200 次试验，种子 `20261230`）：小快拍时 SCB 方差极大；RCB 在 $K=1,3$ 时接近 $20\,\mathrm{dB}$，但在 $K=8,L=10$ 时因样本协方差病态而明显偏低（约 $11.5$–$12.0\,\mathrm{dB}$）。这是本次复现中补充的边界发现。
 - **MATLAB/Python 一致性**：3 组样例的功率、乘子、导向矢量相对误差 $\sim10^{-14}$。
 - **SDP vs 拉格朗日**：安装 SeDuMi 后功率差约 $1.5\times10^{-4}\,\mathrm{dB}$，导向矢量相对误差 $8.4\times10^{-5}$，两者一致。
-- **未完成**：论文图表逐点数字化待补。
+- **TSP 长文实验**：Fig. 5（固定对角加载）、Fig. 6（五信号成像）、Fig. 7–9（平坦椭球 vs 球形 RCB）已复现；67 个读图锚点对照中位绝对差 $0.17\,\mathrm{dB}$。
+- **复现差异**：TSP Fig. 1/3 中 $N<M$ 的 RCB 点在秩亏样本协方差上按论文式 (24) 无解，记录为 NaN，详见 `notes.md` 第 6 节。
+- **未完成**：论文图表的全自动曲线数字化；TSP Fig. 1/3 $N<M$ 段的作者实现细节。
 
 ## 功能与代码结构
 
@@ -53,25 +55,36 @@
 │   ├── scb_power.m             # 标准 Capon
 │   ├── rcb_lagrange.m          # RCB 拉格朗日法（O(M³)）
 │   ├── rcb_ellipsoid.m         # 椭球不确定集 RCB
+│   ├── rcb_flat_ellipsoid.m    # 平坦椭球不确定集 RCB（TSP Fig. 7–9）
 │   ├── rcb_sdp.m               # RCB 半定规划（需 SeDuMi）
 │   └── scaling_correction.m    # 缩放模糊校正
 ├── sim/
 │   ├── run_power_vs_epsilon.m  # ε 扫描
 │   ├── run_beam_pattern.m      # 波束方向图
 │   ├── run_finite_sample.m     # 有限快拍蒙特卡洛
+│   ├── run_tsp_fig1_3.m        # TSP Fig. 1/3：功率 vs 快拍数
+│   ├── run_tsp_fig5.m          # TSP Fig. 5：固定对角加载 vs RCB
+│   ├── run_tsp_fig6.m          # TSP Fig. 6：五信号成像
+│   ├── run_tsp_fig7.m          # TSP Fig. 7：平坦椭球 vs 球形 vs SCB
+│   ├── run_tsp_fig8.m          # TSP Fig. 8：波束图
+│   ├── run_tsp_fig9.m          # TSP Fig. 9：功率 vs 快拍数
+│   ├── compare_paper_figures.py# 论文读图锚点与仿真结果对照
 │   ├── verify_cross_language.m # MATLAB/Python 交叉验证
 │   └── cross_language_eval.py  # Python 端入口
 ├── plot/
 │   ├── plot_power_vs_epsilon.m # 功率 vs ε 图
 │   ├── plot_beam_pattern.m     # 波束方向图
 │   ├── plot_finite_sample.m    # 有限快拍图（MATLAB）
-│   └── plot_finite_sample.py   # 有限快拍图（Python，无头环境）
+│   ├── plot_finite_sample.py   # 有限快拍图（Python，无头环境）
+│   └── plot_tsp_figures.py     # TSP Fig. 1–9 复现图
 ├── utils/
 │   ├── db2pow.m, pow2db.m      # 单位转换
 │   └── compute_epsilon0.m      # 最小不确定半径
 ├── docs/
 │   ├── methodology.md          # 复现考古方法与清单
 │   └── provenance.md           # 来源、环境、随机性记录
+├── papers/                     # 论文 PDF、文本、嵌入图（见 docs/provenance.md）
+├── results/tsp/                # TSP Fig. 1–9 复现数据、图与对照表
 ├── archive/course-deliverables/# 原课程作业展示材料（历史归档）
 └── LICENSE                     # MIT
 ```
@@ -92,9 +105,14 @@ python plot/plot_finite_sample.py
 
 # MATLAB/Python 交叉验证（PYTHON 指向有 numpy 的解释器）
 PYTHON=/path/to/python matlab -batch "addpath('core','sim','plot','utils'); verify_cross_language()"
+
+# TSP 长文 Fig. 1–9 实验 + 对照表 + 绘图
+matlab -batch "addpath('core','sim','plot','utils'); run_tsp_fig1_3(); run_tsp_fig5(); run_tsp_fig6(); run_tsp_fig7(); run_tsp_fig8(); run_tsp_fig9();"
+PYTHON=/path/to/python python sim/compare_paper_figures.py
+PYTHON=/path/to/python python plot/plot_tsp_figures.py
 ```
 
-也可以用 `make test`、`make sim`、`make finite`、`make cross`、`make all`。完整说明见 `REPRODUCE.md`。
+也可以用 `make test`、`make sim`、`make finite`、`make cross`、`make tsp`、`make plot-tsp`、`make all`。完整说明见 `REPRODUCE.md`。课程阶段的可选脚本：`plot_extra_figures.py`（`make extra-figures`）与 `sim/compare_algorithms.py`（`make compare-algorithms`），输出到 `results/extra_figures/`、`results/comparison/`。
 
 ## 依赖
 

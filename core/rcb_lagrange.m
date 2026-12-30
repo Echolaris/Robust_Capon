@@ -18,7 +18,8 @@ function [a_hat, sigma2_tilde, lambda_opt, info] = rcb_lagrange(R, a_bar, epsilo
 
 % Eigendecomposition: R = V * D * V'
 [V, D] = eig(R);
-d = diag(D);  % eigenvalues in ascending order
+d = real(diag(D));  % eigenvalues in ascending order
+d(d < 0) = 0;       % 样本协方差在 N < M 时奇异，负的数值误差按 0 处理
 
 % Transform to eigenspace
 z = V' * a_bar;
@@ -40,17 +41,38 @@ end
 % g is monotonically increasing in mu, g(0)=0, g(inf)=||a_bar||^2
 z_abs2 = abs(z).^2;
 
+% Paper Eq. (15): ||a_bar||^2 > epsilon is required to exclude the trivial
+% solution a = 0. If epsilon >= ||a_bar||^2, the ball contains the origin
+% and the max-power RCB problem is unbounded (sigma^2 -> inf at a = 0).
+a_bar_norm2 = real(a_bar' * a_bar);
+if epsilon >= a_bar_norm2 - 1e-12
+    error('rcb_lagrange:epsilonOutOfRange', ...
+        ['epsilon (%.6g) must be smaller than ||a_bar||^2 (%.6g); ' ...
+         'otherwise the uncertainty ball contains the origin and the RCB ' ...
+         'problem has the trivial solution a = 0 (paper Eq. (15)).'], ...
+        epsilon, a_bar_norm2);
+end
+
 % Define g(mu)
 g = @(mu) sum(z_abs2 .* (mu ./ (d + mu)).^2);
+
+% 若 R 奇异，零特征值对应项的极限为 |z_i|^2；当 epsilon 小于这部分投影时
+% 方程 g(mu)=epsilon 无解（论文式 (24) 在 R_hat 秩亏时失效，见 notes.md）
+null_proj = sum(z_abs2(d == 0));
+if epsilon < null_proj - 1e-12
+    error('rcb_lagrange:noSolution', ...
+        ['epsilon (%.6g) is smaller than the null-space projection %.6g of ' ...
+         'a_bar; no lambda > 0 satisfies Eq. (24) for this singular R.'], ...
+        epsilon, null_proj);
+end
 
 % Find upper bound by doubling
 mu_high = 1;
 while g(mu_high) < epsilon
     mu_high = mu_high * 2;
     if mu_high > 1e15
-        % epsilon exceeds ||a_bar||^2, constraint is inactive
-        warning('epsilon > ||a_bar||^2, using unconstrained minimum');
-        break;
+        error('rcb_lagrange:noUpperBound', ...
+            'Failed to bracket g(mu) = epsilon below mu = 1e15.');
     end
 end
 
@@ -90,7 +112,11 @@ x = z .* d ./ (d + mu_opt);
 a_raw = V * x;
 
 % Compute sigma2_tilde = 1 / (a' * R^{-1} * a) = 1 / sum |x_i|^2/d_i
-sigma2_tilde = 1 / real(sum(abs(x).^2 ./ d));
+% 零特征值对应 x_i = 0，按极限贡献 0 处理（R 奇异时仍可用）
+terms = zeros(size(d));
+nz = d > 0;
+terms(nz) = abs(x(nz)).^2 ./ d(nz);
+sigma2_tilde = 1 / real(sum(terms));
 
 % Apply scaling correction
 [a_hat, sigma2_hat] = scaling_correction(a_raw, sigma2_tilde, M);

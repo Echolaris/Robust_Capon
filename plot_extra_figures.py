@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 
 # =============================================================================
-# Core algorithm (same as scripts/plot_paper_figures.py)
+# Core algorithm (self-contained; mirrors core/rcb_lagrange.m)
 # =============================================================================
 
 def steering_vector(theta_deg, M, d_over_lambda=0.5):

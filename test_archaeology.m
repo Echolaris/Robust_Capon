@@ -72,4 +72,46 @@ else
     fprintf('Test 4: SeDuMi not found, skipping SDP comparison.\n');
 end
 
+% Test 5: 平坦椭球 B = sqrt(epsilon) * I 退化为球形 RCB
+B_iso = sqrt(epsilon) * eye(M);
+[a_flat, sig_flat, lam_flat, info_flat] = rcb_flat_ellipsoid(R, a_bar, B_iso, M);
+a_rel_flat = norm(a_flat - a_hat) / norm(a_hat);
+sig_rel_flat = abs(sig_flat - info.sigma2_hat) / abs(info.sigma2_hat);
+fprintf('Test 5: flat ellipsoid B=sqrt(eps)*I vs sphere: a_rel=%.2e, sig_rel=%.2e\n', ...
+    a_rel_flat, sig_rel_flat);
+assert(a_rel_flat < 1e-8, '平坦椭球退化解导向矢量应与球形解一致');
+assert(sig_rel_flat < 1e-8, '平坦椭球退化解功率应与球形解一致');
+
+% Test 6: 一般平坦椭球 B（M x 2）的约束满足与一阶条件
+% 缩小 B 使无约束解落在约束外，确保约束活跃（||u||=1）
+B_gen = 0.5 * [a_bar - steering_vector(params.theta_soi, M, d), ...
+               a_bar - steering_vector(params.theta_soi + 4.0, M, d)];
+[a_fgen, sig_fgen, lam_fgen, info_fgen] = rcb_flat_ellipsoid(R, a_bar, B_gen, M);
+u_opt = info_fgen.u_opt;
+% 一阶条件：R_tilde * u + a_tilde + lambda * u = 0
+Rinv = R \ eye(M);
+R_tilde = B_gen' * Rinv * B_gen;
+a_tilde = B_gen' * Rinv * a_bar;
+grad_u = R_tilde * u_opt + a_tilde + lam_fgen * u_opt;
+grad_rel = norm(grad_u) / max(norm(a_tilde), eps);
+fprintf('Test 6: flat ellipsoid (M x 2): ||u||^2=%.6f, kkt_rel=%.2e, lambda=%.6g, converged=%d\n', ...
+    info_fgen.constraint_val, grad_rel, lam_fgen, info_fgen.converged);
+assert(abs(info_fgen.constraint_val - 1) < 1e-8, '平坦椭球约束应满足 ||u||^2 = 1');
+assert(grad_rel < 1e-8, '平坦椭球解应满足 u 空间一阶条件');
+assert(info_fgen.converged, '平坦椭球求解应收敛');
+assert(lam_fgen > 0, '该算例约束应活跃（lambda > 0）');
+assert(norm(info_fgen.a_hat_raw - (a_bar + B_gen * u_opt)) < 1e-10, ...
+    'a_raw 应等于 a_bar + B*u');
+
+% Test 7: 椭球不确定集含原点时应报错（论文式 (36)）
+C_bad = 100 * eye(M);  % a_bar' C^{-1} a_bar < 1
+threw_ell = false;
+try
+    rcb_ellipsoid(R, a_bar, C_bad, M);
+catch err
+    threw_ell = strcmp(err.identifier, 'rcb_ellipsoid:trivialSolution');
+end
+assert(threw_ell, 'ellipsoid containing origin should raise trivialSolution');
+fprintf('Test 7 PASSED: rcb_ellipsoid rejects ellipsoid containing origin\n');
+
 fprintf('\nAll archaeology tests PASSED!\n');

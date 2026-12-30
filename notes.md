@@ -22,7 +22,7 @@
    $\hat{\mathbf{a}}=\bar{\mathbf{a}}-(\mathbf{I}+\lambda\mathbf{R})^{-1}\bar{\mathbf{a}}$，
    $\sum_i\rho_i/(1+\lambda\gamma_i)^2=\epsilon$）。读代码或对照公式时不要把 `mu` 当成论文的 $\lambda$。
 2. **缩放模糊**：优化问题对 $(\sigma^2,\mathbf{a})$ 存在尺度自由度；不校正时 $\tilde\sigma^2$ 会严重高估。仓库用已知范数 $\|\mathbf{a}\|^2=M$ 归一化，并同步把功率乘以 $\|\hat{\mathbf{a}}\|^2/M$。这是论文数值结果能对上 $20\,\mathrm{dB}$ 的关键，不能省略。
-3. **$\epsilon$ 的边界**：代码假设 $0<\epsilon<\|\bar{\mathbf{a}}\|^2$。当 $\epsilon\ge\|\bar{\mathbf{a}}\|^2$ 时约束不活跃，理论上应退化为 SCB/无约束解；当前 `rcb_lagrange.m` 用倍增上界并在 $>10^{15}$ 时告警，未严格实现该退化分支。论文数值实验的 $\epsilon$ 都远小于 $\|\bar{\mathbf{a}}\|^2=M=10$，但工程使用时要补。`rcb_ellipsoid.m` 对 $\|b\|^2\le1$ 的情形有显式退化分支。
+3. **$\epsilon$ 的边界**：论文式 (15) 要求 $0<\epsilon<\|\bar{\mathbf{a}}\|^2$。当 $\epsilon\ge\|\bar{\mathbf{a}}\|^2$ 时不确定球包含原点，RCB 问题出现平凡解 $\mathbf{a}=\mathbf{0}$、功率估计无界；这不是“退化为 SCB”。当前 `rcb_lagrange.m` 与 `rcb_ellipsoid.m` 显式报错（`epsilonOutOfRange` / `trivialSolution`），并由 `test_verify.m` Test 9、`test_archaeology.m` Test 7 覆盖。论文数值实验的 $\epsilon$ 都远小于 $\|\bar{\mathbf{a}}\|^2=M=10$。
 4. **$\epsilon=0$**：`rcb_lagrange.m` 显式返回 SCB 解（`a_hat=a_bar`）；`run_power_vs_epsilon.m` 在 $\Delta=0$ 时跳过 $\epsilon=0$，避免退化点。`test_verify.m` 的第 7 项专门验证这一退化。
 5. **样本协方差与快拍数**：有限快拍实验用
    $$
@@ -94,7 +94,32 @@ matlab -batch "test_archaeology"
 
 ## 5. 后续待办
 
-- 把论文图中的数值读数与当前结果做逐点对照表，标出差异来源（读数误差、参数差异、公式约定）。
+- 对 TSP Fig. 1 / Fig. 3 的 $N<M$ RCB 点，继续查证作者是否使用了未在文中说明的正则化（例如 $\hat{\mathbf{R}}+\sigma_n^2\mathbf{I}$ 或其他处理）；当前按论文式 (24) 记录为无解。
 - 有限快拍实验扩展：更多种子、置信区间、SOI 从训练协方差剔除的变体、对角线加载预处理。
-- 对 $\epsilon\ge\|\bar{\mathbf{a}}\|^2$ 的退化分支做严格实现与测试。
-- 增加椭球不确定集的论文算例或独立构造算例，与球形结果做系统性对比。
+- 增加椭球不确定集的独立构造算例（目前已有 TSP Fig. 7–9 的平坦椭球对照）。
+
+## 6. TSP 长文新增实验与复现差异
+
+### 6.1 实验脚本与参数
+
+- `sim/run_tsp_fig1_3.m`：TSP Fig. 1 / Fig. 3，$M=10$，$\theta_0=0^\circ$，SOI $10\,\mathrm{dB}$，$K=2$ 干扰（$60^\circ,80^\circ$）各 $20\,\mathrm{dB}$，噪声 $0\,\mathrm{dB}$；$\Delta=0^\circ$ 时 $\epsilon=0.5,3.5$，$\Delta=2^\circ$（$\epsilon_0=3.2460$）时 $\epsilon=2.5,4.5$；$N\in\{2,5,10,\ldots,100\}$，100 次蒙特卡洛。
+- `sim/run_tsp_fig5.m`：TSP Fig. 5，与 Fig. 4(d) 相同场景（$M=10$，$\theta_0=10^\circ$，$K=2$ 干扰 $60^\circ/80^\circ$，干扰 $20\,\mathrm{dB}$，$\Delta=2^\circ$，$\epsilon=4.5$，$\epsilon_0=3.2460$，假设 $R$ 已知）；固定对角加载量 $=10\times$ 噪声功率；SNR 网格 $-10,\ldots,20\,\mathrm{dB}$。
+- `sim/run_tsp_fig6.m`：TSP Fig. 6，五信号功率 $[30,15,40,35,20]\,\mathrm{dB}$，方向 $[-35,-15,0,10,40]^\circ$，每个导向矢量扰动范数平方 $0.05$，$\epsilon=0.03/0.1$，扫描 $-60^\circ\ldots60^\circ$。
+- `sim/run_tsp_fig7.m`、`run_tsp_fig8.m`、`run_tsp_fig9.m`：TSP Fig. 7–9，SOI $20\,\mathrm{dB}$、干扰 $40\,\mathrm{dB}$、$K=1\ldots8$、$\Delta=2^\circ$（$\epsilon_0=3.1349$），平坦椭球 $B=[\mathbf{a}(\theta_0+\Delta)-\mathbf{a}(\theta_0+\Delta-\delta),\ \mathbf{a}(\theta_0+\Delta)-\mathbf{a}(\theta_0+\Delta+\delta)]$，$\delta=1.8^\circ$（Fig. 7(a)）或 $2.4^\circ$（Fig. 7(b)、Fig. 8、Fig. 9）；球形 RCB 取 $\epsilon=\max(\|b_1\|^2,\|b_2\|^2)$。
+
+### 6.2 对照结果
+
+`sim/compare_paper_figures.py` 把 `results/tsp/paper_figure_readouts.csv`（从论文嵌入图读取的锚点，人工读数约 $\pm0.5\,\mathrm{dB}$）与仿真结果连接，输出 `results/tsp/paper_comparison.csv`。67 个可比锚点的绝对差中位数 $0.17\,\mathrm{dB}$，最大 $3.79\,\mathrm{dB}$（Fig. 3(a) $N=10$ 的 SCB，样本协方差病态、方差大）。Fig. 5 的加载量、SINR、功率与 Fig. 7–9 的曲线均与论文一致。
+
+### 6.3 两个实现约定
+
+1. **固定对角加载的功率估计**：Fig. 5(e,f) 中固定加载的功率不是 $1/(\bar{\mathbf{a}}^H(\mathbf{R}+\beta\mathbf{I})^{-1}\bar{\mathbf{a}})$，而是加载权重 $\mathbf{w}=(\mathbf{R}+\beta\mathbf{I})^{-1}\bar{\mathbf{a}}$ 归一化后的实际输出功率 $\mathbf{w}^H\mathbf{R}\mathbf{w}$。用后者才能对上图中 SNR 20 dB 处约 $3.5\,\mathrm{dB}$（Fig. 5(e)）和约 $-7\,\mathrm{dB}$（Fig. 5(f)）的读数。
+2. **Fig. 5 的 SNR 范围**：PDF 文本抽取丢失了负号；图中横轴为 $-10\ldots20\,\mathrm{dB}$，对应噪声固定 0 dB 时 SOI 功率 $-10\ldots20\,\mathrm{dB}$，以及 SOI 固定 10 dB 时噪声功率 $-10\ldots20\,\mathrm{dB}$。
+
+### 6.4 复现差异：$N<M$ 的 RCB
+
+TSP Fig. 1 / Fig. 3 的 RCB 点在 $N=2,5$ 时也画出了约 $7$–$9\,\mathrm{dB}$ 的值。按论文式 (24)，若 $\hat{\mathbf{R}}$ 秩亏（$N<M$），零特征值对应项 $\rho_i=|\mathbf{u}_i^H\bar{\mathbf{a}}|^2$ 在 $g(\lambda)$ 中不随 $\lambda$ 衰减，$g(\lambda)$ 的下界为零特征值子空间投影
+$$
+g_\infty=\sum_{\gamma_i=0}\rho_i.
+$$
+当 $\epsilon<g_\infty$ 时不存在 $\lambda>0$ 使 $g(\lambda)=\epsilon$；对 $N=2,5$ 且 $\epsilon=0.5$ 或 $2.5$，该条件通常不满足。等价地，SDP 约束要求 $\mathbf{a}$ 落在 $\hat{\mathbf{R}}$ 的值域内，而 $\|\mathbf{a}-\bar{\mathbf{a}}\|^2\le\epsilon$ 的球与值域不相交。因此论文图中 $N<M$ 的 RCB 点无法由文中公式直接得到，推测作者使用了未说明的样本协方差正则化或不同的数值实现；本仓库在 `run_tsp_fig1_3.m` 中对 $N<M$ 记录 NaN，并在对照表中标注。$N\ge M$ 的 RCB 点与论文一致（如 Fig. 1(a) $N=20$：$9.63$ vs 图中约 $9.9\,\mathrm{dB}$）。

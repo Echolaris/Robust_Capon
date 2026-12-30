@@ -77,7 +77,7 @@ $$
 | 椭球不确定集 RCB | `core/rcb_ellipsoid.m` | 通过 $b=C^{-1/2}a$ 化为球形 RCB；$C=\epsilon I$ 退化为球形解 |
 | 缩放模糊校正 | `core/scaling_correction.m` | 归一化 $\|\hat{\mathbf{a}}\|^2=M$，并同步缩放功率 |
 | 对角加载等价验证 | `test_archaeology.m` Test 1 | 验证权重与 $(\mathbf{R}+\mu\mathbf{I})^{-1}\bar{\mathbf{a}}$ 同向 |
-| SDP 交叉验证 | `core/rcb_sdp.m` | 需 SeDuMi；当前环境未安装，未纳入自动验证 |
+| SDP 交叉验证 | `core/rcb_sdp.m` | 需 SeDuMi；本地已安装，Scenario C / Test 4 与拉格朗日法一致 |
 | 最小不确定半径 $\epsilon_0$ | `utils/compute_epsilon0.m` | $\epsilon_0=\|\mathbf{a}(\theta_0)-\mathbf{a}(\theta_0+\Delta)\|^2$ |
 | 功率–$\epsilon$ 扫描 | `sim/run_power_vs_epsilon.m` | $\Delta=0,0.2^\circ$，$K=1\ldots8$ |
 | 波束方向图 | `sim/run_beam_pattern.m` | SCB vs RCB |
@@ -104,7 +104,11 @@ $$
 | 对角加载等价 | 已复现（`test_archaeology.m` Test 1，余弦相似度 1.0） |
 | 椭球不确定集 | 已实现并验证退化与 KKT（`test_archaeology.m` Test 2/3）；无数值算例对照 |
 | 有限快拍 / 蒙特卡洛统计 | 本次新增；论文“小样本”结论的统计验证 |
-| 逐图逐点数值对照 | 待补：把论文图中读数与当前结果表格化对比 |
+| TSP Fig. 1 / Fig. 3：功率 vs 快拍数 $N$ | 已复现 $N\ge M$ 段（`sim/run_tsp_fig1_3.m`）；$N<M$ 段论文公式在秩亏 $\hat R$ 上无解，见 `notes.md` 第 6 节 |
+| TSP Fig. 5：固定对角加载 vs RCB | 已复现（`sim/run_tsp_fig5.m`）；加载量、SINR、功率三项均对照，固定加载功率用 $w^H R w$ |
+| TSP Fig. 6：五信号成像 | 已复现（`sim/run_tsp_fig6.m`）；扰动实现依赖随机种子 |
+| TSP Fig. 7 / Fig. 8 / Fig. 9：平坦椭球 vs 球形 | 已复现（`core/rcb_flat_ellipsoid.m`、`sim/run_tsp_fig7.m`、`run_tsp_fig8.m`、`run_tsp_fig9.m`） |
+| 逐图逐点数值对照 | 已补：`results/tsp/paper_figure_readouts.csv` + `sim/compare_paper_figures.py` → `results/tsp/paper_comparison.csv`（67 个可比锚点，中位绝对差 0.17 dB） |
 
 ## 5. 复现结论（截至当前）
 
@@ -114,3 +118,6 @@ $$
 - 对角加载等价：RCB 权重与加载协方差 $(\mathbf{R}+\mu\mathbf{I})^{-1}\bar{\mathbf{a}}$ 同向（余弦相似度 $1.000000000000$），加载量 $\mu$ 即二分求解变量，与论文 $\lambda$ 互为倒数。
 - 椭球不确定集：`core/rcb_ellipsoid.m` 在 $\mathbf{C}=\epsilon\mathbf{I}$ 时与球形解一致（相对误差 $\sim10^{-12}$）；一般椭球满足约束误差 $2.7\times10^{-11}$、KKT 相对残差 $2.4\times10^{-11}$。论文的数值算例只用了球形约束，椭球部分没有对应的论文数值图可比对。
 - SDP 与拉格朗日法：安装 SeDuMi 后，`test_archaeology.m` Test 4 与 `main_simulation.m` Scenario C 均通过；功率差约 $1.5\times10^{-4}\,\mathrm{dB}$，导向矢量相对误差 $8.4\times10^{-5}$，与论文“两者一致”的结论相符。
+- TSP 长文数值实验：Fig. 5（固定对角加载）、Fig. 6（五信号成像）、Fig. 7–9（平坦椭球 vs 球形）均已复现，锚点对照见 `results/tsp/paper_comparison.csv`，中位绝对差 $0.17\,\mathrm{dB}$。
+- **复现差异**：TSP Fig. 1 / Fig. 3 中 $N<M$ 的 RCB 点在论文图上约为 $7$–$9\,\mathrm{dB}$，但论文式 (24) 在秩亏 $\hat{\mathbf{R}}$ 上要求 $\epsilon$ 大于零特征值子空间投影，否则无 $\lambda>0$ 解；本仓库按原式记录为 NaN，未用未记录的正则化强行拟合。详见 `notes.md` 第 6 节。
+- **实现细节**：Fig. 5 中固定对角加载的功率估计采用加载权重的实际输出功率 $w^H\mathbf{R}w$（而 RCB 用式 (28) 的缩放校正功率）；这是由图中数值反推确认的约定。

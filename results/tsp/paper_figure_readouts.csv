@@ -1,0 +1,76 @@
+figure,panel,x_key,x_value,series,paper_dB,note
+fig1,a,N,2,RCB,7.0,read from Fig. 1(a) triangle
+fig1,a,N,5,RCB,9.2,read from Fig. 1(a) triangle
+fig1,a,N,10,RCB,9.6,read from Fig. 1(a) triangle
+fig1,a,N,20,RCB,9.9,read from Fig. 1(a) triangle
+fig1,a,N,10,SCB,-0.5,read from Fig. 1(a) circle
+fig1,a,N,20,SCB,7.6,read from Fig. 1(a) circle
+fig1,a,N,50,SCB,9.2,read from Fig. 1(a) circle
+fig1,a,N,100,SCB,9.9,read from Fig. 1(a) circle
+fig1,b,N,2,RCB,6.7,read from Fig. 1(b) triangle
+fig1,b,N,5,RCB,9.3,read from Fig. 1(b) triangle
+fig1,b,N,10,RCB,9.8,read from Fig. 1(b) triangle
+fig1,b,N,20,SCB,7.6,read from Fig. 1(b) circle
+fig1,b,N,100,SCB,9.9,read from Fig. 1(b) circle
+fig3,a,N,2,RCB,7.8,read from Fig. 3(a) triangle
+fig3,a,N,5,RCB,9.0,read from Fig. 3(a) triangle
+fig3,a,N,10,RCB,9.4,read from Fig. 3(a) triangle
+fig3,a,N,20,RCB,9.7,read from Fig. 3(a) triangle
+fig3,a,N,10,SCB,-9.6,read from Fig. 3(a) circle
+fig3,a,N,20,SCB,-2.7,read from Fig. 3(a) circle
+fig3,a,N,50,SCB,-0.7,read from Fig. 3(a) circle
+fig3,a,N,100,SCB,-0.3,read from Fig. 3(a) circle
+fig3,b,N,2,RCB,9.2,read from Fig. 3(b) triangle
+fig3,b,N,5,RCB,9.8,read from Fig. 3(b) triangle
+fig3,b,N,10,RCB,10.0,read from Fig. 3(b) triangle
+fig3,b,N,20,SCB,-2.7,read from Fig. 3(b) circle
+fig3,b,N,100,SCB,-0.3,read from Fig. 3(b) circle
+fig5,a,snr,20,rcb_loading,1700,Fig. 5(a) triangle
+fig5,a,snr,20,fixed_loading,10,Fig. 5(a) circle (10*noise)
+fig5,b,snr,-10,rcb_loading,390,Fig. 5(b) triangle
+fig5,b,snr,-10,fixed_loading,1000,Fig. 5(b) circle (10*noise=1000)
+fig5,c,snr,20,rcb_sinr_dB,23,Fig. 5(c) triangle
+fig5,c,snr,20,fixed_sinr_dB,1,Fig. 5(c) circle
+fig5,d,snr,20,rcb_sinr_dB,26,Fig. 5(d) triangle
+fig5,d,snr,20,fixed_sinr_dB,1,Fig. 5(d) circle
+fig5,e,snr,20,fixed_power_dB,3.5,Fig. 5(e) circle
+fig5,e,snr,20,rcb_power_dB,20,Fig. 5(e) triangle
+fig5,f,snr,20,fixed_power_dB,-7,Fig. 5(f) circle
+fig5,f,snr,20,rcb_power_dB,10,Fig. 5(f) triangle
+fig6,a,theta,-35,rcb_eps0.1_dB,30,Fig. 6(b) RCB peak (eps=0.1)
+fig6,a,theta,-15,rcb_eps0.1_dB,15,Fig. 6(b) RCB peak
+fig6,a,theta,0,rcb_eps0.1_dB,40,Fig. 6(b) RCB peak
+fig6,a,theta,10,rcb_eps0.1_dB,35,Fig. 6(b) RCB peak
+fig6,a,theta,40,rcb_eps0.1_dB,20,Fig. 6(b) RCB peak
+fig6,a,theta,-35,scb_dB,17.5,Fig. 6(b) SCB peak
+fig6,a,theta,-15,scb_dB,13,Fig. 6(b) SCB peak
+fig6,a,theta,0,scb_dB,14,Fig. 6(b) SCB peak
+fig6,a,theta,10,scb_dB,16,Fig. 6(b) SCB peak
+fig6,a,theta,40,scb_dB,14,Fig. 6(b) SCB peak
+fig7,a,K,1,flat_dB,19.8,Fig. 7(a) delta=1.8 triangle
+fig7,a,K,8,flat_dB,20.0,Fig. 7(a) delta=1.8 triangle
+fig7,a,K,1,sphere_dB,20.0,Fig. 7(a) delta=1.8 square
+fig7,a,K,8,sphere_dB,21.6,Fig. 7(a) delta=1.8 square
+fig7,a,K,1,scb_dB,0.5,Fig. 7(a) circle
+fig7,a,K,8,scb_dB,6.0,Fig. 7(a) circle
+fig7,b,K,1,flat_dB,19.8,Fig. 7(b) delta=2.4 triangle
+fig7,b,K,8,flat_dB,20.2,Fig. 7(b) delta=2.4 triangle
+fig7,b,K,1,sphere_dB,20.0,Fig. 7(b) delta=2.4 square
+fig7,b,K,8,sphere_dB,21.7,Fig. 7(b) delta=2.4 square
+fig7,b,K,1,scb_dB,0.5,Fig. 7(b) circle
+fig7,b,K,8,scb_dB,6.0,Fig. 7(b) circle
+fig9,a,N,10,scb_mean_dB,-11,Fig. 9(a) K=1 circle
+fig9,a,N,20,scb_mean_dB,-2.5,Fig. 9(a) K=1 circle
+fig9,a,N,100,scb_mean_dB,0,Fig. 9(a) K=1 circle
+fig9,a,N,10,flat_mean_dB,15,Fig. 9(a) K=1 triangle
+fig9,a,N,20,flat_mean_dB,18.3,Fig. 9(a) K=1 triangle
+fig9,a,N,100,flat_mean_dB,19.8,Fig. 9(a) K=1 triangle
+fig9,a,N,10,sphere_mean_dB,19.8,Fig. 9(a) K=1 square
+fig9,a,N,20,sphere_mean_dB,20,Fig. 9(a) K=1 square
+fig9,a,N,100,sphere_mean_dB,20,Fig. 9(a) K=1 square
+fig9,b,N,20,scb_mean_dB,3.5,Fig. 9(b) K=8 circle
+fig9,b,N,100,scb_mean_dB,5.6,Fig. 9(b) K=8 circle
+fig9,b,N,20,flat_mean_dB,18.3,Fig. 9(b) K=8 triangle
+fig9,b,N,100,flat_mean_dB,20,Fig. 9(b) K=8 triangle
+fig9,b,N,20,sphere_mean_dB,21.8,Fig. 9(b) K=8 square
+fig9,b,N,100,sphere_mean_dB,23.3,Fig. 9(b) K=8 square

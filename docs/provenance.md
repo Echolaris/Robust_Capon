@@ -31,8 +31,18 @@
 - 全部实验使用合成数据，无外部数据集。
 - 理论协方差仿真：参数见 `config.m` 与 `paper.md` 第 4 节。
 - 有限快拍蒙特卡洛：随机种子 `20261230`，MATLAB `rng(seed,'twister')`，每个 $(K,L)$ 200 次试验，参数见 `main_finite_sample.m` 与 `notes.md` 第 4 节。
-- 结果文件：`results/finite_sample/summary.csv`、`results/finite_sample/finite_sample_power.png`（`results/` 下其他文件为运行产物）。
+- TSP 2003 Fig. 1–9 实验：随机种子 `20261230`，蒙特卡洛 100 次（Fig. 1/3、Fig. 9），参数见 `sim/run_tsp_*.m` 与 `notes.md` 第 6 节；Fig. 8 的样本协方差使用同一种子的一次实现。
+- 结果文件：`results/finite_sample/summary.csv`、`results/finite_sample/finite_sample_power.png`；`results/tsp/*.csv`、`results/tsp/figures/*.png`（`results/` 下其他文件为运行产物）。
 
-## 5. 可复现入口
+## 5. 论文原始文件与提取物
+
+- `papers/On_robust_Capon_beamforming_and_diagonal_loading.pdf`：TSP 2003 长文（14 页）。
+- `papers/Robust_Capon_beamforming.pdf`：SPL 2003 短稿（4 页）。
+- `papers/*.txt`：从 PDF 抽取的文本（数学符号有缺失，仅用于检索）。
+- `papers/figs/extracted/`：用 PyMuPDF 从 TSP PDF 提取的高分辨率嵌入图（`p<page>_x<xref>_<w>x<h>.png`），用于读图对照。
+- `papers/pages/`、`papers/extracted_images/`：页面渲染图与碎片图（中间产物）。
+- 整个 `papers/` 目录仅作本地工作副本，不纳入版本库；论文引用与 DOI 见 `paper.md` 和本文件第 2 节。`results/tsp/figures/` 与 `*.mat` 为可重新生成的运行产物，也不纳入版本库。
+
+## 6. 可复现入口
 
 见 `REPRODUCE.md` 和 `Makefile`。

@@ -71,5 +71,24 @@ assert(abs(sweep.sigma2_rcb(1) - sweep.sigma2_rcb_raw(1)) > 1e-3, ...
     'Corrected and raw RCB power should be distinguishable');
 fprintf('Test 8 PASSED: corrected power sweep output\n');
 
+% Test 9: epsilon >= ||a_bar||^2 应报错（不确定集含原点，平凡解 a=0）
+% 论文式 (15) 要求 ||a_bar||^2 > epsilon；此时最大功率问题无界，不能当作 SCB 退化
+a_bar_norm2 = real(a_bar' * a_bar);
+threw = false;
+try
+    rcb_lagrange(R, a_bar, a_bar_norm2, 10);
+catch err
+    threw = strcmp(err.identifier, 'rcb_lagrange:epsilonOutOfRange');
+end
+assert(threw, 'epsilon >= ||a_bar||^2 should raise epsilonOutOfRange');
+threw = false;
+try
+    rcb_lagrange(R, a_bar, a_bar_norm2 + 1, 10);
+catch err
+    threw = strcmp(err.identifier, 'rcb_lagrange:epsilonOutOfRange');
+end
+assert(threw, 'epsilon > ||a_bar||^2 should raise epsilonOutOfRange');
+fprintf('Test 9 PASSED: rcb_lagrange rejects epsilon >= ||a_bar||^2\n');
+
 fprintf('\nAll tests PASSED!\n');
 exit;

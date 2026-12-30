@@ -1,0 +1,76 @@
+figure,panel,x_key,x_value,series,paper_dB,sim_dB,diff_dB,note
+fig1,a,N,2.0,RCB,7.0,nan,nan,read from Fig. 1(a) triangle | N<M: paper formula has no solution (NaN)
+fig1,a,N,5.0,RCB,9.2,nan,nan,read from Fig. 1(a) triangle | N<M: paper formula has no solution (NaN)
+fig1,a,N,10.0,RCB,9.6,8.950593,-0.6494070000000001,read from Fig. 1(a) triangle
+fig1,a,N,20.0,RCB,9.9,9.631847,-0.26815299999999986,read from Fig. 1(a) triangle
+fig1,a,N,10.0,SCB,-0.5,-2.406024,-1.906024,read from Fig. 1(a) circle
+fig1,a,N,20.0,SCB,7.6,7.361616,-0.23838399999999993,read from Fig. 1(a) circle
+fig1,a,N,50.0,SCB,9.2,9.114849,-0.08515099999999975,read from Fig. 1(a) circle
+fig1,a,N,100.0,SCB,9.9,9.589005,-0.31099500000000013,read from Fig. 1(a) circle
+fig1,b,N,2.0,RCB,6.7,nan,nan,read from Fig. 1(b) triangle | N<M: paper formula has no solution (NaN)
+fig1,b,N,5.0,RCB,9.3,nan,nan,read from Fig. 1(b) triangle | N<M: paper formula has no solution (NaN)
+fig1,b,N,10.0,RCB,9.8,9.694269,-0.10573100000000046,read from Fig. 1(b) triangle
+fig1,b,N,20.0,SCB,7.6,7.562411,-0.03758899999999965,read from Fig. 1(b) circle
+fig1,b,N,100.0,SCB,9.9,9.633074,-0.2669259999999998,read from Fig. 1(b) circle
+fig3,a,N,2.0,RCB,7.8,nan,nan,read from Fig. 3(a) triangle | N<M: paper formula has no solution (NaN)
+fig3,a,N,5.0,RCB,9.0,nan,nan,read from Fig. 3(a) triangle | N<M: paper formula has no solution (NaN)
+fig3,a,N,10.0,RCB,9.4,9.159061,-0.2409390000000009,read from Fig. 3(a) triangle
+fig3,a,N,20.0,RCB,9.7,9.759377,0.059377000000001345,read from Fig. 3(a) triangle
+fig3,a,N,10.0,SCB,-9.6,-13.394188,-3.794188,read from Fig. 3(a) circle
+fig3,a,N,20.0,SCB,-2.7,-2.352496,0.34750400000000026,read from Fig. 3(a) circle
+fig3,a,N,50.0,SCB,-0.7,-0.720932,-0.02093200000000006,read from Fig. 3(a) circle
+fig3,a,N,100.0,SCB,-0.3,-0.276217,0.023783,read from Fig. 3(a) circle
+fig3,b,N,2.0,RCB,9.2,nan,nan,read from Fig. 3(b) triangle | N<M: paper formula has no solution (NaN)
+fig3,b,N,5.0,RCB,9.8,nan,nan,read from Fig. 3(b) triangle | N<M: paper formula has no solution (NaN)
+fig3,b,N,10.0,RCB,10.0,9.39526,-0.6047399999999996,read from Fig. 3(b) triangle
+fig3,b,N,20.0,SCB,-2.7,-2.806931,-0.10693099999999989,read from Fig. 3(b) circle
+fig3,b,N,100.0,SCB,-0.3,-0.350703,-0.050703,read from Fig. 3(b) circle
+fig5,a,snr,20.0,rcb_loading,1700.0,1699.436962,-0.5630380000000059,Fig. 5(a) triangle
+fig5,a,snr,20.0,fixed_loading,10.0,10.0,0.0,Fig. 5(a) circle (10*noise)
+fig5,b,snr,-10.0,rcb_loading,390.0,386.3508332,-3.649166799999989,Fig. 5(b) triangle
+fig5,b,snr,-10.0,fixed_loading,1000.0,1000.0,0.0,Fig. 5(b) circle (10*noise=1000)
+fig5,c,snr,20.0,rcb_sinr_dB,23.0,23.039467,0.039466999999998365,Fig. 5(c) triangle
+fig5,c,snr,20.0,fixed_sinr_dB,1.0,0.954002,-0.04599799999999998,Fig. 5(c) circle
+fig5,d,snr,20.0,rcb_sinr_dB,26.0,25.743312,-0.25668800000000047,Fig. 5(d) triangle
+fig5,d,snr,20.0,fixed_sinr_dB,1.0,1.011209,0.011209000000000024,Fig. 5(d) circle
+fig5,e,snr,20.0,fixed_power_dB,3.5,3.250948,-0.24905199999999983,Fig. 5(e) circle
+fig5,e,snr,20.0,rcb_power_dB,20.0,20.051753,0.05175300000000149,Fig. 5(e) triangle
+fig5,f,snr,20.0,fixed_power_dB,-7.0,-6.763484,0.23651599999999995,Fig. 5(f) circle
+fig5,f,snr,20.0,rcb_power_dB,10.0,10.170196,0.17019600000000068,Fig. 5(f) triangle
+fig6,a,theta,-35.0,rcb_eps0.1_dB,30.0,29.838194,-0.16180599999999856,Fig. 6(b) RCB peak (eps=0.1)
+fig6,a,theta,-15.0,rcb_eps0.1_dB,15.0,15.235083,0.2350829999999995,Fig. 6(b) RCB peak
+fig6,a,theta,0.0,rcb_eps0.1_dB,40.0,39.983484,-0.01651600000000286,Fig. 6(b) RCB peak
+fig6,a,theta,10.0,rcb_eps0.1_dB,35.0,34.951263,-0.048737000000002695,Fig. 6(b) RCB peak
+fig6,a,theta,40.0,rcb_eps0.1_dB,20.0,20.282771,0.2827710000000003,Fig. 6(b) RCB peak
+fig6,a,theta,-35.0,scb_dB,17.5,17.461638,-0.03836199999999934,Fig. 6(b) SCB peak
+fig6,a,theta,-15.0,scb_dB,13.0,13.023528,0.02352800000000066,Fig. 6(b) SCB peak
+fig6,a,theta,0.0,scb_dB,14.0,13.804546,-0.1954539999999998,Fig. 6(b) SCB peak
+fig6,a,theta,10.0,scb_dB,16.0,16.41266,0.4126599999999989,Fig. 6(b) SCB peak
+fig6,a,theta,40.0,scb_dB,14.0,14.090445,0.09044500000000077,Fig. 6(b) SCB peak
+fig7,a,K,1.0,flat_dB,19.8,19.553382,-0.24661800000000156,Fig. 7(a) delta=1.8 triangle
+fig7,a,K,8.0,flat_dB,20.0,20.179112,0.17911199999999994,Fig. 7(a) delta=1.8 triangle
+fig7,a,K,1.0,sphere_dB,20.0,19.996857,-0.00314300000000145,Fig. 7(a) delta=1.8 square
+fig7,a,K,8.0,sphere_dB,21.6,21.596098,-0.003902000000000072,Fig. 7(a) delta=1.8 square
+fig7,a,K,1.0,scb_dB,0.5,0.385993,-0.11400700000000002,Fig. 7(a) circle
+fig7,a,K,8.0,scb_dB,6.0,6.126105,0.1261049999999999,Fig. 7(a) circle
+fig7,b,K,1.0,flat_dB,19.8,19.971004,0.17100399999999993,Fig. 7(b) delta=2.4 triangle
+fig7,b,K,8.0,flat_dB,20.2,20.393231,0.19323100000000082,Fig. 7(b) delta=2.4 triangle
+fig7,b,K,1.0,sphere_dB,20.0,20.029743,0.029742999999999853,Fig. 7(b) delta=2.4 square
+fig7,b,K,8.0,sphere_dB,21.7,23.262518,1.5625180000000007,Fig. 7(b) delta=2.4 square
+fig7,b,K,1.0,scb_dB,0.5,0.385993,-0.11400700000000002,Fig. 7(b) circle
+fig7,b,K,8.0,scb_dB,6.0,6.126105,0.1261049999999999,Fig. 7(b) circle
+fig9,a,N,10.0,scb_mean_dB,-11.0,-11.248798,-0.24879800000000074,Fig. 9(a) K=1 circle
+fig9,a,N,20.0,scb_mean_dB,-2.5,-2.416403,0.08359700000000014,Fig. 9(a) K=1 circle
+fig9,a,N,100.0,scb_mean_dB,0.0,-0.035934,-0.035934,Fig. 9(a) K=1 circle
+fig9,a,N,10.0,flat_mean_dB,15.0,13.956426,-1.0435739999999996,Fig. 9(a) K=1 triangle
+fig9,a,N,20.0,flat_mean_dB,18.3,17.849608,-0.4503920000000008,Fig. 9(a) K=1 triangle
+fig9,a,N,100.0,flat_mean_dB,19.8,19.664718,-0.13528200000000012,Fig. 9(a) K=1 triangle
+fig9,a,N,10.0,sphere_mean_dB,19.8,19.61235,-0.18765000000000143,Fig. 9(a) K=1 square
+fig9,a,N,20.0,sphere_mean_dB,20.0,19.65412,-0.3458800000000011,Fig. 9(a) K=1 square
+fig9,a,N,100.0,sphere_mean_dB,20.0,20.005563,0.005562999999998652,Fig. 9(a) K=1 square
+fig9,b,N,20.0,scb_mean_dB,3.5,3.134634,-0.36536599999999986,Fig. 9(b) K=8 circle
+fig9,b,N,100.0,scb_mean_dB,5.6,5.648675,0.048675000000000246,Fig. 9(b) K=8 circle
+fig9,b,N,20.0,flat_mean_dB,18.3,18.081395,-0.21860500000000016,Fig. 9(b) K=8 triangle
+fig9,b,N,100.0,flat_mean_dB,20.0,20.005174,0.005174000000000234,Fig. 9(b) K=8 triangle
+fig9,b,N,20.0,sphere_mean_dB,21.8,21.074384,-0.7256160000000023,Fig. 9(b) K=8 square
+fig9,b,N,100.0,sphere_mean_dB,23.3,22.940911,-0.3590890000000009,Fig. 9(b) K=8 square

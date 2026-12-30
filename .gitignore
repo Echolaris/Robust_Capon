@@ -1,9 +1,15 @@
-# Output results (keep the finite-sample summary and figure as evidence)
+# Output results (keep lightweight CSV evidence; .mat and figures are regenerated)
 results/*
 !results/finite_sample/
 results/finite_sample/*
 !results/finite_sample/summary.csv
 !results/finite_sample/finite_sample_power.png
+!results/tsp/
+results/tsp/*
+!results/tsp/*.csv
+
+# Local paper copies and extracted figures (not redistributed; citations in paper.md)
+papers/
 
 # Third-party solvers
 third_party/sedumi/
