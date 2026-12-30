@@ -9,7 +9,7 @@
 | 会议版 | J. Li, P. Stoica, Z. Wang, "On robust Capon beamforming and diagonal loading," *ICASSP 2003*, vol. V, pp. 337–340. DOI: [10.1109/ICASSP.2003.1199947](https://doi.org/10.1109/ICASSP.2003.1199947) |
 | 后续专著章节 | P. Stoica, Z. Wang, J. Li, "Robust Capon Beamforming," in *Robust Adaptive Beamforming*, Wiley, 2005, ch. 3, pp. 91–200. DOI: [10.1002/0471733482.ch3](https://doi.org/10.1002/0471733482.ch3) |
 
-作者顺序在短稿和长文之间不同（短稿 Stoica–Wang–Li，长文 Li–Stoica–Wang）。两篇内容高度重叠，引用时应写明使用的是哪一篇的公式和实验设置。Crossref 标题检索（2026-12-30）未发现针对这两篇的公开 comment/erratum；检索不是穷尽的，投稿或正式引用前应再核对 IEEE Xplore 记录。
+作者顺序在短稿和长文之间不同（短稿 Stoica–Wang–Li，长文 Li–Stoica–Wang）。两篇内容高度重叠，引用时应写明使用的是哪一篇的公式和实验设置。Crossref 元数据 `relation`/`update-to` 字段（2026-12-30）与 IEEE Xplore `/rest/search` 检索（同日，查询 `"Robust Capon"` 全部 148 条结果及精确 comment/erratum 标题）均未发现针对这两篇的公开 comment/erratum；检索仍非绝对穷尽。
 
 ### 1.1 版本差异与覆盖范围
 
@@ -20,7 +20,7 @@
 | ICASSP 2003 会议版 | 4 页会议版 | 长文的会议压缩版；目前只有元数据，未获取全文逐条核对 | 未逐条对照 |
 | 2005 专著章节 | Wiley 章节 | 长文的教程化扩展；目前只有元数据，未获取全文逐条核对 | 未逐条对照 |
 
-引用口径：理论公式与 Fig. 1–9 统一以 TSP 2003 长文为准；SPL 2003 短稿用于核对早期表述。ICASSP/专著章节的全文差异仍待补。
+引用口径：理论公式与 Fig. 1–9 统一以 TSP 2003 长文为准；SPL 2003 短稿用于核对早期表述。本条目以 SPL/TSP 全文为核对范围，ICASSP 与 2005 专著章节仅作元数据记录。
 ## 2. 问题与模型
 
 阵列接收协方差矩阵（论文数值示例）：
@@ -157,4 +157,4 @@ $$
 - **前置工作**：Capon (1969) 的 MVDR/Capon 波束形成；Cox (1973)、Cox–Zeskind–Owen (1987)、Carlson (1988) 关于失配敏感性与对角加载的讨论；Marzetta (1983) 的协方差拟合解释（TSP 参考文献 [3]、[6]、[18]、[19]、[27]）。
 - **同期独立路线**：Vorobyov–Gershman–Luo 的 worst-case 性能优化（TSP [8]；正式出版为 IEEE TSP 51(2):313–324, 2003）和 Lorenz–Boyd 的 robust minimum variance / GPS 阵列鲁棒波束形成（TSP [9]、[28]；正式出版为 IEEE TSP 53(5):1684–1696, 2005）。TSP 附录 A、C 证明 RCB 与这两类方法的权重向量相同，但 RCB 用 $O(M^3)$ 的闭式/一维求根，不需要迭代 SOCP。
 - **后续影响**：截至 2026-12-30，OpenAlex 记录 TSP 长文被引 1588 次（FWCI 47.6）、SPL 短稿 429 次（FWCI 17.4）。后续工作大体沿三条线展开：更一般的导向矢量不确定集与 worst-case 设计、基于协方差矩阵重建/导向矢量估计的鲁棒波束形成、以及 RCB 在雷达/声呐/超声/通信中的工程应用。本项目只复现 2003 年两篇原文，不逐一复现后续文献。
-- **待补**：ICASSP 2003 与 2005 专著章节的全文核对；IEEE Xplore 上的 comment/erratum 检索；后续文献的逐条引用与差异表。
+- **范围说明**：ICASSP 2003 与 2005 专著章节不在全文核对范围内；后续文献只梳理到方向层面，不做逐条复现。

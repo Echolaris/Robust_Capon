@@ -20,7 +20,7 @@
 | A9 | SDP 与拉格朗日法一致 | `paper.md` 第 3 节 | `core/rcb_sdp.m`、`main_simulation.m` Scenario C、`test_archaeology.m` Test 4 | 本地编译 SeDuMi 后：功率差 $1.49\times10^{-4}\,\mathrm{dB}$，导向矢量相对误差 $8.36\times10^{-5}$，功率相对误差 $5.80\times10^{-5}$ | 已复现 |
 | A10 | 有限快拍下 RCB 的鲁棒性（论文“小样本”叙述） | `paper.md` 第 4 节；`notes.md` 第 4 节 | `main_finite_sample.m`、`sim/run_finite_sample.m` | 200 次蒙特卡洛：$K=1,3$ 时 RCB 接近 $20\,\mathrm{dB}$；$K=8,L=10$ 时 RCB 仅约 $11.5$–$12.0\,\mathrm{dB}$ | 已复现 + 新发现 |
 | A11 | MATLAB 与 Python 实现一致 | `paper.md` 第 3 节 | `sim/verify_cross_language.m`、`sim/cross_language_eval.py` | 3 组样例功率/乘子/导向矢量相对误差 $\sim10^{-14}$ | 已复现 |
-| A12 | 论文版本与公开勘误信息 | `paper.md` 第 1 节 | Crossref 标题检索（2026-12-30） | 确认 SPL/TSP/ICASSP/专著章节 DOI；未发现公开 comment/erratum | 部分复现（检索非穷尽） |
+| A12 | 论文版本与公开勘误信息 | `paper.md` 第 1 节 | Crossref 元数据 + IEEE Xplore `/rest/search`（2026-12-30） | 确认 SPL/TSP/ICASSP/专著章节 DOI；Crossref `relation`/`update-to` 为空；IEEE Xplore `"Robust Capon"` 148 条结果标题及精确 comment/erratum 查询均无 comment/erratum | 已复现（检索非绝对穷尽） |
 | A13 | TSP Fig. 1 / Fig. 3：SCB、RCB 功率 vs 快拍数 $N$ | `paper.md` 第 4 节；TSP Sec. IV | `sim/run_tsp_fig1_3.m` | $N\ge M$ 与论文一致（如 Fig. 1(a) $N=20$：$9.63$ vs 约 $9.9\,\mathrm{dB}$）；$N<M$ 时论文式 (24) 在秩亏 $\hat{\mathbf{R}}$ 上无解，记录为 NaN | 部分复现 + 新发现 |
 | A14 | TSP Fig. 5：固定对角加载 vs RCB（加载量、SINR、功率） | `paper.md` 第 4 节；TSP Sec. IV | `sim/run_tsp_fig5.m` | 加载量 SNR 20 dB 约 $1699$（图中约 $1700$）；SINR、功率曲线一致；固定加载功率用 $w^H R w$ | 已复现 |
 | A15 | TSP Fig. 6：五信号成像示例 | `paper.md` 第 4 节；TSP Sec. IV | `sim/run_tsp_fig6.m` | 5 个峰位与峰高与图中一致（$30,15,40,35,20\,\mathrm{dB}$）；SCB 严重低估，DAS 分辨率差 | 已复现 |

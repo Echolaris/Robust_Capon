@@ -16,7 +16,7 @@
 | Li, Stoica, Wang, ICASSP 2003, vol. V, pp. 337–340 | 10.1109/ICASSP.2003.1199947 | Crossref API，2026-12-30 |
 | Stoica, Wang, Li, "Robust Capon Beamforming," in *Robust Adaptive Beamforming*, Wiley, 2005, ch. 3 | 10.1002/0471733482.ch3 | Crossref API，2026-12-30 |
 
-勘误/评论检索：Crossref 标题检索 "Comments on Robust Capon beamforming"、"Corrections to On robust Capon beamforming and diagonal loading"（2026-12-30）未发现针对上述论文的公开 comment/erratum；检索非穷尽，正式引用前应核对 IEEE Xplore。
+勘误/评论检索：Crossref `/works/{doi}` 元数据（`relation`/`update-to` 为空）与 IEEE Xplore `/rest/search`（2026-12-30，查询 `"Robust Capon"` 全部 148 条结果标题及精确 comment/erratum/correction 查询）均未发现针对上述论文的公开 comment/erratum；检索非绝对穷尽。完整记录见 `notes.md` 第 7 节。
 
 引用影响（OpenAlex，2026-12-30）：TSP 长文被引 1588 次（FWCI 47.6），SPL 短稿 429 次（FWCI 17.4），ICASSP 会议版 38 次（FWCI 0.45）。完整检索记录与公开复现调查见 `notes.md` 第 7 节。
 

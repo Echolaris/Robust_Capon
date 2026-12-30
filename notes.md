@@ -38,7 +38,7 @@
 
 - 短稿（SPL 2003）是 4 页快报，给出 RCB 基本思想、拉格朗日/SDP 求解和数值示例；长文（TSP 2003）给出更完整的理论分析、与对角加载的等价关系和更多数值结果。本仓库当前公式和实验设置主要对齐短稿/长文的共同部分，但 README 和代码中没有逐条标注每条公式来自哪一篇。
 - 后续工作（对角线加载、worst-case optimization、SOCP/SDP 鲁棒波束形成等）把 RCB 放在更一般的鲁棒优化框架下；本仓库暂未纳入这些对照，只在 `sim/compare_algorithms.py` 里对比了 LSMI、ESB、DAS 等启发式方法。
-- 待补：查 IEEE Xplore 上的 comment/erratum、作者后续论文以及“scaling ambiguity”相关的专门讨论，并把检索记录写入本文件。
+- 文献检索范围：comment/erratum 已完成 Crossref 与 IEEE Xplore 核查（见第 7 节）；作者后续论文与 scaling ambiguity 专门讨论不在当前条目范围内。
 
 ## 4. 本次新增实验记录
 
@@ -154,7 +154,7 @@ $$
 
 | 渠道 | 检索式/入口 | 结果 |
 |---|---|---|
-| Crossref | 标题检索 `Comments on Robust Capon beamforming`、`Corrections to On robust Capon beamforming and diagonal loading` | 未发现公开 comment/erratum；检索非穷尽 |
+| Crossref | `/works/{doi}` 元数据（两个 2003 DOI） | `relation` 均为空对象，`update-to` 均为空；另做标题检索亦未见公开 comment/erratum |
 | OpenAlex | DOI `10.1109/TSP.2003.812831` | 被引 1588 次，FWCI 47.6 |
 | OpenAlex | DOI `10.1109/LSP.2003.811637` | 被引 429 次，FWCI 17.4 |
 | OpenAlex | DOI `10.1109/ICASSP.2003.1199947` | 被引 38 次，FWCI 0.45 |
@@ -162,6 +162,8 @@ $$
 | GitHub 仓库搜索 | `robust capon` | 2 个仓库：上述仓库与 `Echolaris/Robust_Capon`（本仓库） |
 | GitHub 仓库搜索 | `robust adaptive beamforming` | 14 个仓库，多为算法实现/论文代码，未发现同格式的“主张—代码—实验审计”考古仓库 |
 | GitHub 仓库搜索 | `reproduction archaeology`、`replication archaeology`、`算法考古` | 结果多为真实考古学或通用可复现研究；相邻项目如 `Hassanforeman/subsurface-sar-tomo`、`nickfast2025/AlgoDig`、`PaddySun/Stu-Agent-OmniArch` |
-| IEEE Xplore | 尚未检索 | 待补；正式引用前应核对 |
+| IEEE Xplore `/rest/search` | `"Robust Capon"`（取回全部 6 页共 148 条）、精确 comment/correction/erratum/corrigendum 标题与 `"Erratum" "Capon"` 等 | 未发现针对两篇 2003 论文的 comment/erratum；`"Robust Capon"` 的 148 条结果中没有标题含 comment/correction/erratum/corrigendum 的文献；精确查询返回 0 条 |
 
-说明：GitHub 仓库搜索只匹配仓库名/描述/README，未做需要认证的 code search；检索存在遗漏。OpenAlex 引用数通常低于 Google Scholar，仅作可复现的公开指标。
+补充说明：IEEE Xplore 的网页搜索结果由 `/rest/search` 接口返回；两个目标条目在结果中的 `articleNumber` 分别为 1206680（TSP）和 1198667（SPL），文档页未在静态 HTML 中给出额外评论链接。Crossref 的 `relation`/`update-to` 与 IEEE Xplore 检索结论一致，但不能排除未以 comment/erratum 命名的引用或评论。
+
+GitHub 仓库搜索只匹配仓库名/描述/README，未做需要认证的 code search；检索存在遗漏。OpenAlex 引用数（TSP 1588）与 IEEE Xplore 自身引用数（1319）口径不同，均仅作公开指标参考。
