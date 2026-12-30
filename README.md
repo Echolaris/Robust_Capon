@@ -29,13 +29,13 @@
 - **理论协方差数值算例**（$\Delta=0^\circ/0.2^\circ$，$K=1\ldots8$）：SCB 在 $\Delta=0.2^\circ$ 时明显低估 SOI 功率（$K=1,3,8$ 约 $17.10/17.38/18.81\,\mathrm{dB}$），RCB 在较宽 $\epsilon/\epsilon_0$ 范围内恢复到 $20\,\mathrm{dB}$ 附近，与论文趋势一致。
 - **缩放模糊校正**：不校正时功率严重高估；归一化 $\|\hat{\mathbf{a}}\|^2=M$ 并同步缩放后恢复到 $20\,\mathrm{dB}$ 附近。
 - **对角加载等价**：数值验证 RCB 权重与 $(\mathbf{R}+\mu\mathbf{I})^{-1}\bar{\mathbf{a}}$ 同向（余弦相似度 $1.000000000000$），$\mu$ 为代码中的二分变量，对应论文 $\lambda$ 的倒数。
-- **椭球不确定集**：实现 `core/rcb_ellipsoid.m`；$\mathbf{C}=\epsilon\mathbf{I}$ 时与球形解误差 $\sim10^{-12}$，一般椭球约束与 KKT 残差 $\sim10^{-11}$。
+- **椭球与平坦椭球不确定集**：实现 `core/rcb_ellipsoid.m` 与 `core/rcb_flat_ellipsoid.m`；$\mathbf{C}=\epsilon\mathbf{I}$ 时与球形解误差 $\sim10^{-12}$；平坦椭球有 TSP Fig. 7–9 数值对照。
 - **有限快拍蒙特卡洛**（$L=10\ldots200$，200 次试验，种子 `20261230`）：小快拍时 SCB 方差极大；RCB 在 $K=1,3$ 时接近 $20\,\mathrm{dB}$，但在 $K=8,L=10$ 时因样本协方差病态而明显偏低（约 $11.5$–$12.0\,\mathrm{dB}$）。这是本次复现中补充的边界发现。
 - **MATLAB/Python 一致性**：3 组样例的功率、乘子、导向矢量相对误差 $\sim10^{-14}$。
 - **SDP vs 拉格朗日**：安装 SeDuMi 后功率差约 $1.5\times10^{-4}\,\mathrm{dB}$，导向矢量相对误差 $8.4\times10^{-5}$，两者一致。
 - **TSP 长文实验**：Fig. 5（固定对角加载）、Fig. 6（五信号成像）、Fig. 7–9（平坦椭球 vs 球形 RCB）已复现；67 个读图锚点对照中位绝对差 $0.17\,\mathrm{dB}$（见 `results/tsp/paper_comparison.csv`）。
 - **复现差异**：TSP Fig. 1/3 中 $N<M$ 的 RCB 点在秩亏样本协方差上按论文式 (24) 无解，记录为 NaN，详见 `notes.md` 第 6 节。
-- **未完成**：论文图表的全自动曲线数字化；TSP Fig. 1/3 $N<M$ 段的作者实现细节。
+- **未完成**：论文图表的全自动曲线数字化；TSP Fig. 1/3 $N<M$ 段的作者实现细节；ICASSP 2003 / 2005 专著章节的全文核对与 IEEE Xplore 检索。
 
 ## 结果速览
 
@@ -113,6 +113,7 @@
 
 ```bash
 # 0) Python 依赖（已有环境可跳过）
+# 建议先激活虚拟环境（如 source .venv/bin/activate）
 python3 -m pip install -r requirements.txt
 
 # 1) 基础验证与考古验证
@@ -137,17 +138,20 @@ matlab -batch "test_archaeology"
 # 理论协方差仿真（无显示环境自动跳过 MATLAB 绘图）
 matlab -batch "main_simulation"
 
+PYTHON=/path/to/python   # 指向带 numpy/matplotlib 的解释器（不设置则用 python3）
+PYTHON=${PYTHON:-python3}
+
 # 有限快拍蒙特卡洛 + Python 绘图
 matlab -batch "main_finite_sample"
-python plot/plot_finite_sample.py
+$PYTHON plot/plot_finite_sample.py
 
-# MATLAB/Python 交叉验证（PYTHON 指向有 numpy 的解释器）
-PYTHON=/path/to/python matlab -batch "addpath('core','sim','plot','utils'); verify_cross_language()"
+# MATLAB/Python 交叉验证
+PYTHON=$PYTHON matlab -batch "addpath('core','sim','plot','utils'); verify_cross_language()"
 
 # TSP 长文 Fig. 1–9 实验 + 对照表 + 绘图
 matlab -batch "addpath('core','sim','plot','utils'); run_tsp_fig1_3(); run_tsp_fig5(); run_tsp_fig6(); run_tsp_fig7(); run_tsp_fig8(); run_tsp_fig9();"
-PYTHON=/path/to/python python sim/compare_paper_figures.py
-PYTHON=/path/to/python python plot/plot_tsp_figures.py
+$PYTHON sim/compare_paper_figures.py
+$PYTHON plot/plot_tsp_figures.py
 ```
 
 也可以用 `make test`、`make test-arch`、`make sim`、`make finite`、`make finite-seeds`、`make cross`、`make tsp`、`make plot-tsp`、`make seed-sens`、`make all`。完整说明见 `REPRODUCE.md`。课程阶段的可选脚本：`plot_extra_figures.py`（`make extra-figures`）与 `sim/compare_algorithms.py`（`make compare-algorithms`），输出到 `results/extra_figures/`、`results/comparison/`。
