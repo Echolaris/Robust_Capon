@@ -1,5 +1,7 @@
 # Robust Capon Beamforming：复现考古（Reproduction Archaeology）
 
+关键词 / Topics：`robust-capon`、`beamforming`、`reproduction`、`reproducibility`、`paper-audit`、`reproduction-archaeology`、`signal-processing`、`matlab`、`python`
+
 对一个经典论文条目做“可验证的复现考古”：固定文献版本、抽取主张、核对实现歧义、补做论文未覆盖的边界实验，并留下可重跑的证据。
 
 当前条目：Stoica–Wang–Li / Li–Stoica–Wang (2003) 的 Robust Capon Beamforming（RCB）。
