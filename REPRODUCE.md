@@ -64,8 +64,8 @@ Fig. 6/8 种子敏感性：`make seed-sens` 运行 `sim/run_tsp_seed_sensitivity
 
 ```bash
 matlab -batch "addpath('core','sim','plot','utils'); run_tsp_fig1_3(); run_tsp_fig5(); run_tsp_fig6(); run_tsp_fig7(); run_tsp_fig8(); run_tsp_fig9();"
-PYTHON=/path/to/python python sim/compare_paper_figures.py
-PYTHON=/path/to/python python plot/plot_tsp_figures.py
+/path/to/python sim/compare_paper_figures.py
+/path/to/python plot/plot_tsp_figures.py
 ```
 
 输出在 `results/tsp/`：
