@@ -25,7 +25,7 @@
 | A14 | TSP Fig. 5：固定对角加载 vs RCB（加载量、SINR、功率） | `paper.md` 第 4 节；TSP Sec. IV | `sim/run_tsp_fig5.m` | 加载量 SNR 20 dB 约 $1699$（图中约 $1700$）；SINR、功率曲线一致；固定加载功率用 $w^H R w$ | 已复现 |
 | A15 | TSP Fig. 6：五信号成像示例 | `paper.md` 第 4 节；TSP Sec. IV | `sim/run_tsp_fig6.m` | 5 个峰位与峰高与图中一致（$30,15,40,35,20\,\mathrm{dB}$）；SCB 严重低估，DAS 分辨率差 | 已复现 |
 | A16 | TSP Fig. 7 / Fig. 8 / Fig. 9：平坦椭球 vs 球形 RCB vs SCB | `paper.md` 第 4 节；TSP Sec. IV | `core/rcb_flat_ellipsoid.m`、`sim/run_tsp_fig7.m`、`run_tsp_fig8.m`、`run_tsp_fig9.m` | Fig. 7 flat $19.6$–$20.4\,\mathrm{dB}$；Fig. 9 K=1/8 与图中一致 | 已复现 |
-| A17 | 论文图表逐点数值对照 | `docs/methodology.md` | `results/tsp/paper_figure_readouts.csv`、`sim/compare_paper_figures.py` | 67 个可比锚点，绝对差中位数 $0.17\,\mathrm{dB}$，最大 $3.79\,\mathrm{dB}$（Fig. 3(a) $N=10$ SCB 病态） | 已补（人工读图锚点） |
+| A17 | 论文图表逐点数值对照 | `docs/methodology.md` | `results/tsp/paper_figure_readouts.csv`、`sim/compare_paper_figures.py` | 67 个可比锚点，绝对差中位数 $0.17\,\mathrm{dB}$，最大 $3.79\,\mathrm{dB}$（Fig. 3(a) $N=10$ SCB 病态） | 已复现（人工读图锚点对照） |
 | A18 | $\epsilon\ge\|\bar{\mathbf{a}}\|^2$ 的边界行为 | `paper.md` 式 (15)；TSP 式 (36) | `core/rcb_lagrange.m`、`core/rcb_ellipsoid.m`、`test_verify.m` Test 9、`test_archaeology.m` Test 7 | 显式报错（平凡解 $\mathbf{a}=0$，功率无界），不再静默发散 | 已修正 |
 
 ## 关键差异与限制
