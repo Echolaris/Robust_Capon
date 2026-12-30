@@ -24,7 +24,7 @@
 - MATLAB：R2025a (25.1.0.2943329)，Linux
 - Python：3.10（绘图脚本使用 numpy 2.2.6、matplotlib 3.10.9）
 - 无头环境：WSL 无 X 显示，MATLAB 绘图通过 Python 脚本完成；`main_simulation.m` 与 `main_finite_sample.m` 自动检测显示环境并跳过 MATLAB 绘图
-- 可选依赖：SeDuMi（未安装，SDP 对比跳过）
+- 可选依赖：SeDuMi（已克隆到 `third_party/sedumi` 并编译 mex；该目录被 gitignore，不随仓库分发）
 
 ## 4. 数据与随机性
 

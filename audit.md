@@ -17,7 +17,7 @@
 | A6 | 椭球不确定集 $(\mathbf{a}-\bar{\mathbf{a}})^H\mathbf{C}^{-1}(\mathbf{a}-\bar{\mathbf{a}})\le1$ | `paper.md` 第 2 节 | `core/rcb_ellipsoid.m`、`test_archaeology.m` Test 2/3 | $\mathbf{C}=\epsilon\mathbf{I}$ 时与球形解误差 $\sim10^{-12}$；一般椭球约束误差 $2.7\times10^{-11}$、KKT 相对残差 $2.4\times10^{-11}$ | 部分复现（无数值算例对照） |
 | A7 | 理论协方差数值算例：$\Delta=0^\circ,0.2^\circ$，$K=1\ldots8$，$\epsilon$ 扫描 | `paper.md` 第 4 节 | `main_simulation.m`、`sim/run_power_vs_epsilon.m` | 无头运行全部完成；SCB 失配时约 $17.1/17.4/18.8\,\mathrm{dB}$（$K=1/3/8$），RCB 恢复到 $20\,\mathrm{dB}$ 附近 | 已复现 |
 | A8 | SCB vs RCB 波束方向图 | `paper.md` 第 4 节 | `sim/run_beam_pattern.m`、`main_simulation.m` | 计算完成；无头环境跳过绘图 | 已复现（数值） |
-| A9 | SDP 与拉格朗日法一致 | `paper.md` 第 3 节 | `core/rcb_sdp.m`、`main_simulation.m` Scenario C | SeDuMi 未安装，自动跳过 | 未验证 |
+| A9 | SDP 与拉格朗日法一致 | `paper.md` 第 3 节 | `core/rcb_sdp.m`、`main_simulation.m` Scenario C、`test_archaeology.m` Test 4 | 本地编译 SeDuMi 后：功率差 $1.49\times10^{-4}\,\mathrm{dB}$，导向矢量相对误差 $8.36\times10^{-5}$，功率相对误差 $5.80\times10^{-5}$ | 已复现 |
 | A10 | 有限快拍下 RCB 的鲁棒性（论文“小样本”叙述） | `paper.md` 第 4 节；`notes.md` 第 4 节 | `main_finite_sample.m`、`sim/run_finite_sample.m` | 200 次蒙特卡洛：$K=1,3$ 时 RCB 接近 $20\,\mathrm{dB}$；$K=8,L=10$ 时 RCB 仅约 $11.5$–$12.0\,\mathrm{dB}$ | 已复现 + 新发现 |
 | A11 | MATLAB 与 Python 实现一致 | `paper.md` 第 3 节 | `sim/verify_cross_language.m`、`sim/cross_language_eval.py` | 3 组样例功率/乘子/导向矢量相对误差 $\sim10^{-14}$ | 已复现 |
 | A12 | 论文版本与公开勘误信息 | `paper.md` 第 1 节 | Crossref 标题检索（2026-12-30） | 确认 SPL/TSP/ICASSP/专著章节 DOI；未发现公开 comment/erratum | 部分复现（检索非穷尽） |
@@ -25,7 +25,7 @@
 ## 关键差异与限制
 
 1. **论文中的图/表数值尚未逐点数字化**：当前对比的是趋势与关键量级；`paper.md` 第 4 节已列出待补项。
-2. **SDP 路径未跑通**：SeDuMi 依赖缺失，`core/rcb_sdp.m` 的公式化正确性只能待后续验证。
+2. **SDP 路径**：本地已从 GitHub 克隆 SeDuMi 到 `third_party/sedumi`（gitignored）并编译 mex，`core/rcb_sdp.m` 与拉格朗日法在 Scenario C/Test 4 中一致；新环境需重新安装 SeDuMi，见 `REPRODUCE.md`。
 3. **椭球不确定集没有论文数值算例**：实现与 KKT 验证完成，但没有与论文图对照的算例数据。
 4. **有限快拍的新发现**：$K=8, L=10$（快拍数等于阵元数）时样本协方差接近奇异，RCB 也明显失效；论文的数值算例主要使用理论协方差，未量化这一边界。
 5. **随机性**：有限快拍结果依赖种子和试验次数；当前固定种子 `20261230`、200 次试验，重跑应一致。

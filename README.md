@@ -30,7 +30,8 @@
 - **椭球不确定集**：实现 `core/rcb_ellipsoid.m`；$\mathbf{C}=\epsilon\mathbf{I}$ 时与球形解误差 $\sim10^{-12}$，一般椭球约束与 KKT 残差 $\sim10^{-11}$。
 - **有限快拍蒙特卡洛**（$L=10\ldots200$，200 次试验，种子 `20261230`）：小快拍时 SCB 方差极大；RCB 在 $K=1,3$ 时接近 $20\,\mathrm{dB}$，但在 $K=8,L=10$ 时因样本协方差病态而明显偏低（约 $11.5$–$12.0\,\mathrm{dB}$）。这是本次复现中补充的边界发现。
 - **MATLAB/Python 一致性**：3 组样例的功率、乘子、导向矢量相对误差 $\sim10^{-14}$。
-- **未完成**：SeDuMi 未安装，SDP 对比尚未自动验证；论文图表逐点数字化待补。
+- **SDP vs 拉格朗日**：安装 SeDuMi 后功率差约 $1.5\times10^{-4}\,\mathrm{dB}$，导向矢量相对误差 $8.4\times10^{-5}$，两者一致。
+- **未完成**：论文图表逐点数字化待补。
 
 ## 功能与代码结构
 
@@ -99,7 +100,7 @@ PYTHON=/path/to/python matlab -batch "addpath('core','sim','plot','utils'); veri
 
 - MATLAB R2020b 或更高版本（本机验证 R2025a）
 - Python 3.9+，`numpy>=1.24`、`matplotlib>=3.7`
-- 可选：SeDuMi（SDP 交叉验证）
+- 可选：SeDuMi（SDP 交叉验证）— `git clone https://github.com/SQLP/SeDuMi.git third_party/sedumi`，然后 `cd third_party/sedumi && matlab -batch "install_sedumi"`
 
 ## 算法
 

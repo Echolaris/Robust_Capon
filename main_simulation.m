@@ -14,6 +14,9 @@ do_plot = usejava('desktop') || ~isempty(getenv('DISPLAY'));
 
 % Add paths
 addpath('core', 'sim', 'plot', 'utils');
+if exist(fullfile('third_party', 'sedumi'), 'dir')
+    addpath(genpath(fullfile('third_party', 'sedumi')));
+end
 
 % Load configuration
 params = config();

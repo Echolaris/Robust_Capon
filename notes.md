@@ -30,7 +30,7 @@
    \mathbf{x}_l\sim\mathcal{CN}(\mathbf{0},\mathbf{R}),
    $$
    由 $\mathbf{R}$ 的 Cholesky 因子生成。$L=M=10$ 时 $\hat{\mathbf{R}}$ 接近奇异，SCB/RCB 方差都很大；这与论文“小样本”叙述方向一致，但具体数值依赖 $L$、$K$ 和随机种子，不能把单次结果当成论文图的精确复现。
-6. **SDP 与 SeDuMi**：`core/rcb_sdp.m` 用两个 Hermitian PSD 块和等式约束建模，依赖 SeDuMi；当前环境未安装，`main_simulation.m` 会跳过该对比。若安装后需检查 `K.scomplex` 约定、复数等式约束的实/虚部写法以及目标函数缩放。
+6. **SDP 与 SeDuMi**：`core/rcb_sdp.m` 用两个 Hermitian PSD 块和等式约束建模，依赖 SeDuMi；本地已在 `third_party/sedumi` 克隆并编译 mex（该目录被 gitignore，不随仓库分发）。实测 SDP 与拉格朗日法的功率差 $1.49\times10^{-4}\,\mathrm{dB}$、导向矢量相对误差 $8.36\times10^{-5}$，说明 `K.scomplex` 和复数等式约束的实/虚部写法正确。新环境需重新安装 SeDuMi（见 `REPRODUCE.md`）。
 7. **特征值排序与数值误差**：MATLAB `eig` 与 Python `np.linalg.eigh` 都返回升序特征值；但特征向量相位不唯一，比较导向矢量时应比较重构后的向量而不是特征向量本身。交叉验证采用 $a_{\mathrm{hat}}$ 的相对误差和功率相对误差。
 8. **功率平均方式**：有限快拍汇总对每次试验先算 dB 再取均值/标准差；若需要线性域平均功率，应改为对线性功率取均值后再转 dB，并注明口径。
 
@@ -90,11 +90,11 @@ matlab -batch "test_archaeology"
 - Test 1：RCB 权重与对角加载权重 $(\mathbf{R}+\mu\mathbf{I})^{-1}\bar{\mathbf{a}}$ 的余弦相似度为 $1.000000000000$，验证了“RCB 等价于精确确定加载量的对角加载”这一论文主张；加载量 $\mu$ 等于 `rcb_lagrange` 返回的二分变量。
 - Test 2：$\mathbf{C}=\epsilon\mathbf{I}$ 时 `rcb_ellipsoid` 与 `rcb_lagrange` 的导向矢量、功率相对误差分别为 $1.02\times10^{-12}$、$3.50\times10^{-13}$；椭球乘子满足 $\mu_{\mathrm{ell}}=\mu_{\mathrm{sphere}}/\epsilon$（相对误差 $1.1\times10^{-10}$）。
 - Test 3：随机正定椭球 $\mathbf{C}$ 下，约束值误差 $2.66\times10^{-11}$，一阶最优性条件相对残差 $2.37\times10^{-11}$。
+- Test 4：安装 SeDuMi 后，SDP 与拉格朗日法的导向矢量相对误差 $8.36\times10^{-5}$、功率相对误差 $5.80\times10^{-5}$（功率差 $1.49\times10^{-4}\,\mathrm{dB}$），两者均收敛。未安装 SeDuMi 时该测试自动跳过。
 
 ## 5. 后续待办
 
 - 把论文图中的数值读数与当前结果做逐点对照表，标出差异来源（读数误差、参数差异、公式约定）。
-- 安装 SeDuMi 后补 SDP vs Lagrange 的自动对比与 `test_verify.m` 覆盖。
 - 有限快拍实验扩展：更多种子、置信区间、SOI 从训练协方差剔除的变体、对角线加载预处理。
 - 对 $\epsilon\ge\|\bar{\mathbf{a}}\|^2$ 的退化分支做严格实现与测试。
 - 增加椭球不确定集的论文算例或独立构造算例，与球形结果做系统性对比。

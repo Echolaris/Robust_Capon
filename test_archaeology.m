@@ -1,5 +1,8 @@
 % TEST_ARCHAEOLOGY  复现考古新增验证：对角加载等价、椭球退化、约束满足。
 addpath('core', 'sim', 'plot', 'utils');
+if exist(fullfile('third_party', 'sedumi'), 'dir')
+    addpath(genpath(fullfile('third_party', 'sedumi')));
+end
 
 fprintf('=== Archaeology Verification Tests ===\n');
 
@@ -53,5 +56,20 @@ fprintf('Test 3: general ellipsoid: constraint_err=%.2e, kkt_rel=%.2e, converged
 assert(constraint_err < 1e-6, '椭球约束应满足');
 assert(grad_rel < 1e-5, '椭球解应满足一阶最优性条件');
 assert(info_gen.converged, '椭球求解应收敛');
+
+% Test 4: 若已安装 SeDuMi，验证 SDP 与拉格朗日解一致
+if exist('sedumi', 'file') == 2
+    [a_sdp, ~, info_sdp] = rcb_sdp(R, a_bar, epsilon, M);
+    sig_sdp = info_sdp.sigma2_hat;
+    a_rel_sdp = norm(a_sdp - a_hat) / norm(a_hat);
+    sig_rel_sdp = abs(sig_sdp - info.sigma2_hat) / abs(info.sigma2_hat);
+    fprintf('Test 4: SDP vs Lagrange: a_rel=%.2e, sig_rel=%.2e, converged=%d\n', ...
+        a_rel_sdp, sig_rel_sdp, info_sdp.converged);
+    assert(a_rel_sdp < 1e-3, 'SDP 导向矢量应与拉格朗日解一致');
+    assert(sig_rel_sdp < 1e-4, 'SDP 功率应与拉格朗日解一致');
+    assert(info_sdp.converged, 'SDP 应收敛');
+else
+    fprintf('Test 4: SeDuMi not found, skipping SDP comparison.\n');
+end
 
 fprintf('\nAll archaeology tests PASSED!\n');

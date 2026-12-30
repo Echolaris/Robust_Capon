@@ -100,7 +100,7 @@ $$
 | $\Delta=0.2^\circ$ 功率–$\epsilon$ 曲线（$K=1\ldots8$） | 已复现（理论协方差） |
 | SCB vs RCB 波束方向图 | 已复现 |
 | 缩放模糊校正前后功率对比 | 已复现 |
-| 拉格朗日 vs SDP | 代码已写；SeDuMi 未安装，待补 |
+| 拉格朗日 vs SDP | 已复现：安装 SeDuMi 后功率差 $1.49\times10^{-4}\,\mathrm{dB}$，导向矢量相对误差 $8.36\times10^{-5}$ |
 | 对角加载等价 | 已复现（`test_archaeology.m` Test 1，余弦相似度 1.0） |
 | 椭球不确定集 | 已实现并验证退化与 KKT（`test_archaeology.m` Test 2/3）；无数值算例对照 |
 | 有限快拍 / 蒙特卡洛统计 | 本次新增；论文“小样本”结论的统计验证 |
@@ -113,3 +113,4 @@ $$
 - MATLAB 与 Python 两套实现在 3 组样例上功率相对误差 $\sim10^{-14}$，导向矢量相对误差 $\sim10^{-14}$，可作为后续修改的回归检查。
 - 对角加载等价：RCB 权重与加载协方差 $(\mathbf{R}+\mu\mathbf{I})^{-1}\bar{\mathbf{a}}$ 同向（余弦相似度 $1.000000000000$），加载量 $\mu$ 即二分求解变量，与论文 $\lambda$ 互为倒数。
 - 椭球不确定集：`core/rcb_ellipsoid.m` 在 $\mathbf{C}=\epsilon\mathbf{I}$ 时与球形解一致（相对误差 $\sim10^{-12}$）；一般椭球满足约束误差 $2.7\times10^{-11}$、KKT 相对残差 $2.4\times10^{-11}$。论文的数值算例只用了球形约束，椭球部分没有对应的论文数值图可比对。
+- SDP 与拉格朗日法：安装 SeDuMi 后，`test_archaeology.m` Test 4 与 `main_simulation.m` Scenario C 均通过；功率差约 $1.5\times10^{-4}\,\mathrm{dB}$，导向矢量相对误差 $8.4\times10^{-5}$，与论文“两者一致”的结论相符。

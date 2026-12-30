@@ -6,7 +6,7 @@
 
 - MATLAB R2020b 或更高版本（本机验证：R2025a，Linux/WSL2）
 - Python 3.9+，`numpy>=1.24`、`matplotlib>=3.7`（见 `requirements.txt`）
-- 可选：SeDuMi（`git clone https://github.com/SQLP/SeDuMi.git third_party/sedumi`）
+- 可选：SeDuMi（SDP 对比）— `git clone https://github.com/SQLP/SeDuMi.git third_party/sedumi`，然后 `cd third_party/sedumi && matlab -batch "install_sedumi"`；`main_simulation.m` 和 `test_archaeology.m` 会自动把 `third_party/sedumi` 加入路径（若存在）
 - 无图形界面的 WSL/服务器上，MATLAB 绘图可能因缺少 X 显示而退出；此时只跑计算，再用 Python 绘图脚本生成图片。
 
 ## 1. 基础验证
@@ -23,7 +23,7 @@ matlab -batch "addpath('core','sim','plot','utils'); test_verify"
 matlab -batch "test_archaeology"
 ```
 
-覆盖对角加载等价、椭球不确定集退化为球形解、一般椭球约束满足与一阶最优性条件。
+覆盖对角加载等价、椭球不确定集退化为球形解、一般椭球约束满足与一阶最优性条件；若检测到 `third_party/sedumi`，还会比较 SDP 与拉格朗日解。
 
 ## 2. 理论协方差仿真（论文数值算例）
 
