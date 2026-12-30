@@ -59,10 +59,11 @@
 ├── notes.md                    # 记号歧义、实现陷阱、实验记录、待办
 ├── audit.md                    # 主张—代码—实验—结论审计表
 ├── REPRODUCE.md                # 复现命令与环境
-├── Makefile                    # test / test-arch / sim / finite / finite-seeds / cross / tsp / plot-tsp / plot-finite / seed-sens / all
+├── Makefile                    # all（MATLAB 主流程）/ all-python（含交叉验证与绘图）等目标
 ├── main_simulation.m           # 理论协方差全部场景
 ├── main_finite_sample.m        # 有限快拍蒙特卡洛
 ├── main_finite_sample_seeds.m  # 多种子有限快拍蒙特卡洛
+├── main_tsp.m                  # TSP 2003 Fig. 1–9 统一入口
 ├── config.m                    # 仿真参数
 ├── test_verify.m               # 基础验证（9 项）
 ├── test_archaeology.m          # 考古新增验证（对角加载、椭球、平坦椭球、KKT、SDP，7 项）
@@ -76,6 +77,7 @@
 │   ├── rcb_sdp.m               # RCB 半定规划（需 SeDuMi）
 │   └── scaling_correction.m    # 缩放模糊校正
 ├── sim/
+│   ├── rcb_python.py           # Python 端 RCB（供交叉验证与对比脚本共用）
 │   ├── run_power_vs_epsilon.m  # ε 扫描
 │   ├── run_beam_pattern.m      # 波束方向图
 │   ├── run_finite_sample.m     # 有限快拍蒙特卡洛
@@ -107,6 +109,14 @@
 └── LICENSE                     # MIT
 ```
 
+## 语言与依赖分工
+
+MATLAB 是主实现：`core/` 里的求解器、`main_*.m` 和 `sim/run_*.m` 都在 MATLAB 下运行。Python 只做辅助：跨语言交叉验证、绘图和读图对照。
+
+- **只用 MATLAB**：可以运行 `make test test-arch sim finite tsp`。`make tsp` 最后一步的读图对照脚本只用 Python 标准库；SeDuMi 可选，只影响 SDP 对比。
+- **MATLAB + Python（numpy/matplotlib）**：还可以运行 `make cross`、`make plot-tsp`、`make plot-finite`，或一次运行 `make all-python`。
+- Python 端 RCB 统一放在 `sim/rcb_python.py`；`cross_language_eval.py`、`compare_algorithms.py`、`plot_extra_figures.py` 共用这一份。
+
 ## 快速开始
 
 最短路径（MATLAB + 带 numpy/matplotlib 的 Python）：
@@ -121,7 +131,7 @@ make test test-arch
 
 # 2) TSP 长文 Fig. 1–9 实验 + 读图对照 + 绘图
 make tsp PYTHON=python3
-make plot-tsp PYTHON=python3
+make plot-tsp PYTHON=python3   # 需要 numpy/matplotlib
 
 # 3) 看结果
 # results/tsp/paper_comparison.csv（逐点对照）
@@ -149,12 +159,12 @@ $PYTHON plot/plot_finite_sample.py
 PYTHON=$PYTHON matlab -batch "addpath('core','sim','plot','utils'); verify_cross_language()"
 
 # TSP 长文 Fig. 1–9 实验 + 对照表 + 绘图
-matlab -batch "addpath('core','sim','plot','utils'); run_tsp_fig1_3(); run_tsp_fig5(); run_tsp_fig6(); run_tsp_fig7(); run_tsp_fig8(); run_tsp_fig9();"
+matlab -batch "main_tsp"
 $PYTHON sim/compare_paper_figures.py
 $PYTHON plot/plot_tsp_figures.py
 ```
 
-也可以用 `make test`、`make test-arch`、`make sim`、`make finite`、`make finite-seeds`、`make cross`、`make tsp`、`make plot-tsp`、`make seed-sens`、`make all`。完整说明见 `REPRODUCE.md`。课程阶段的可选脚本：`plot_extra_figures.py`（`make extra-figures`）与 `sim/compare_algorithms.py`（`make compare-algorithms`），输出到 `results/extra_figures/`、`results/comparison/`。
+`make all` 只跑 MATLAB 主流程与读图对照；`make all-python PYTHON=<解释器>` 还会运行 MATLAB/Python 交叉验证和 Python 绘图。其他目标见 `Makefile` 与 `REPRODUCE.md`。课程阶段的可选脚本：`plot_extra_figures.py`（`make extra-figures`）与 `sim/compare_algorithms.py`（`make compare-algorithms`），输出到 `results/extra_figures/`、`results/comparison/`。
 
 ## 依赖
 

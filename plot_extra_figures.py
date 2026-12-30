@@ -18,80 +18,15 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 
 # =============================================================================
-# Core algorithm (self-contained; mirrors core/rcb_lagrange.m)
+# Core algorithm (shared Python implementation in sim/rcb_python.py)
 # =============================================================================
+import os
+import sys
 
-def steering_vector(theta_deg, M, d_over_lambda=0.5):
-    theta_rad = np.deg2rad(theta_deg)
-    n = np.arange(M)
-    return np.exp(-1j * 2 * np.pi * d_over_lambda * np.sin(theta_rad) * n)
-
-
-def db2pow(x): return 10 ** (x / 10)
-def pow2db(x): return 10 * np.log10(np.maximum(x, 1e-20))
-
-
-def generate_covariance(M, d_over_lambda, theta_soi, soi_power_dB,
-                        theta_intf, intf_power_dB, noise_power_dB):
-    sigma2_soi = db2pow(soi_power_dB)
-    sigma2_intf = db2pow(intf_power_dB)
-    sigma2_noise = db2pow(noise_power_dB)
-    a0 = steering_vector(theta_soi, M, d_over_lambda)
-    R = sigma2_soi * np.outer(a0, a0.conj())
-    for th in np.atleast_1d(theta_intf):
-        ak = steering_vector(th, M, d_over_lambda)
-        R = R + sigma2_intf * np.outer(ak, ak.conj())
-    R = R + sigma2_noise * np.eye(M)
-    return R
-
-
-def scb_power(R, a0):
-    R_inv_a0 = np.linalg.solve(R, a0)
-    sigma2_hat = 1.0 / np.real(a0.conj() @ R_inv_a0)
-    return sigma2_hat
-
-
-def scaling_correction(a_hat_raw, sigma2_tilde, M):
-    norm_a = np.linalg.norm(a_hat_raw)
-    a_hat_normalized = np.sqrt(M) * a_hat_raw / norm_a
-    sigma2_hat = sigma2_tilde * norm_a**2 / M
-    return a_hat_normalized, sigma2_hat
-
-
-def rcb_lagrange(R, a_bar, epsilon, M, return_a_raw=False):
-    if epsilon == 0:
-        sigma2_tilde = 1.0 / np.real(a_bar.conj() @ np.linalg.solve(R, a_bar))
-        a_hat, sigma2_hat = scaling_correction(a_bar, sigma2_tilde, M)
-        return a_hat, sigma2_tilde, 0.0, a_bar
-
-    d, V = np.linalg.eigh(R)
-    z = V.conj().T @ a_bar
-    z_abs2 = np.abs(z)**2
-
-    def g(mu):
-        return np.sum(z_abs2 * (mu / (d + mu))**2)
-
-    mu_high = 1.0
-    while g(mu_high) < epsilon and mu_high < 1e15:
-        mu_high *= 2
-
-    mu_low, tol = 0.0, 1e-10
-    for _ in range(1000):
-        mu_mid = (mu_low + mu_high) / 2
-        g_mid = g(mu_mid)
-        if abs(g_mid - epsilon) < tol:
-            break
-        if g_mid < epsilon:
-            mu_low = mu_mid
-        else:
-            mu_high = mu_mid
-
-    mu_opt = (mu_low + mu_high) / 2
-    x = z * d / (d + mu_opt)
-    a_raw = V @ x
-    sigma2_tilde = 1.0 / np.real(np.sum(np.abs(x)**2 / d))
-    a_hat, sigma2_hat = scaling_correction(a_raw, sigma2_tilde, M)
-    return a_hat, sigma2_tilde, mu_opt, a_raw
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sim'))
+from rcb_python import (  # noqa: E402
+    steering_vector, db2pow, pow2db, generate_covariance, scb_power, rcb_lagrange,
+)
 
 
 # =============================================================================
@@ -294,8 +229,8 @@ def plot_scb_degradation_vs_delta():
             scb_curve.append(pow2db(np.real(scb_power(R, a_bar))))
             # RCB at ε = 1.5 ε₀ (recommended regime)
             eps_use = 1.5 * max(epsilon0, 1e-4)
-            _, sigma2_tilde, _, a_raw = rcb_lagrange(R, a_bar, eps_use, M)
-            sigma2_hat = sigma2_tilde * np.linalg.norm(a_raw)**2 / M
+            _, _, _, info = rcb_lagrange(R, a_bar, eps_use, M)
+            sigma2_hat = info['sigma2_hat']
             rcb_curve.append(pow2db(np.real(sigma2_hat)))
 
         color = colors_K[K]
@@ -428,9 +363,8 @@ def plot_rcb_heatmap():
 
         for j, factor in enumerate(eps_factors):
             eps = factor * epsilon0
-            _, sigma2_tilde, _, a_raw = rcb_lagrange(R, a_bar, eps, M)
-            sigma2_hat = sigma2_tilde * np.linalg.norm(a_raw)**2 / M
-            err_map_dB[i, j] = pow2db(np.real(sigma2_hat))  # convert to dB
+            _, _, _, info = rcb_lagrange(R, a_bar, eps, M)
+            err_map_dB[i, j] = pow2db(np.real(info['sigma2_hat']))
 
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))
 

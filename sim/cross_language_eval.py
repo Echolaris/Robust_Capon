@@ -16,7 +16,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from compare_algorithms import rcb_power  # noqa: E402
+from rcb_python import rcb_power  # noqa: E402
 
 
 def main():

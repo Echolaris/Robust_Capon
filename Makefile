@@ -1,7 +1,7 @@
 MATLAB ?= matlab
 PYTHON ?= python3
 
-.PHONY: test test-arch sim finite finite-seeds cross tsp plot-tsp plot-finite extra-figures compare-algorithms seed-sens all
+.PHONY: test test-arch sim finite finite-seeds cross tsp plot-tsp plot-finite extra-figures compare-algorithms seed-sens check-python all all-python
 
 test:
 	$(MATLAB) -batch "test_verify"
@@ -22,7 +22,7 @@ cross:
 	PYTHON=$(PYTHON) $(MATLAB) -batch "addpath('core','sim','plot','utils'); verify_cross_language()"
 
 tsp:
-	$(MATLAB) -batch "addpath('core','sim','plot','utils'); run_tsp_fig1_3(); run_tsp_fig5(); run_tsp_fig6(); run_tsp_fig7(); run_tsp_fig8(); run_tsp_fig9();"
+	$(MATLAB) -batch "main_tsp"
 	$(PYTHON) sim/compare_paper_figures.py
 
 plot-tsp:
@@ -41,4 +41,9 @@ seed-sens:
 	$(MATLAB) -batch "addpath('core','sim','plot','utils'); run_tsp_seed_sensitivity();"
 	cp results/tsp_seed_sens/seed_sensitivity.csv results/tsp/seed_sensitivity.csv
 
-all: test test-arch sim finite cross tsp plot-tsp plot-finite
+check-python:
+	$(PYTHON) -c "import numpy, matplotlib; print('Python numpy/matplotlib OK')"
+
+all: test test-arch sim finite tsp
+
+all-python: all cross plot-tsp plot-finite

@@ -19,6 +19,15 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rcb_python import (  # noqa: E402
+    steering_vector, db2pow, pow2db, generate_covariance, scb_power, rcb_power,
+)
+
+
 # =============================================================================
 # Constants (same as simulation config)
 # =============================================================================
@@ -32,48 +41,11 @@ all_intf_DOAs = np.array([-75, -60, -45, -30, -10, 25, 35, 50])
 
 OUT_DIR = 'results/comparison'
 
-# =============================================================================
-# Core helper functions
-# =============================================================================
-def steering_vector(theta_deg, M, d_over_lambda=0.5):
-    return np.exp(-1j * 2 * np.pi * d_over_lambda
-                  * np.sin(np.deg2rad(theta_deg))
-                  * np.arange(M))
-
-
-def db2pow(x): return 10.0 ** (x / 10.0)
-def pow2db(x): return 10.0 * np.log10(np.maximum(x, 1e-30))
-
-
-def generate_covariance(M, d_over_lambda, theta_soi, soi_power_dB,
-                        theta_intf, intf_power_dB, noise_power_dB):
-    sigma2_soi = db2pow(soi_power_dB)
-    sigma2_intf = db2pow(intf_power_dB)
-    sigma2_noise = db2pow(noise_power_dB)
-
-    a0 = steering_vector(theta_soi, M, d_over_lambda)
-    R = sigma2_soi * np.outer(a0, a0.conj())
-    for th in np.atleast_1d(theta_intf):
-        ak = steering_vector(th, M, d_over_lambda)
-        R = R + sigma2_intf * np.outer(ak, ak.conj())
-    R += sigma2_noise * np.eye(M)
-    return R
-
-
-# =============================================================================
 # Algorithm implementations
-# =============================================================================
-
 def das_power(R, a):
     """Delay-and-Sum (uniform beamformer)."""
     w = a / M
     return np.real(w.conj() @ R @ w)
-
-
-def scb_power(R, a):
-    """Standard Capon."""
-    R_inv_a = np.linalg.solve(R, a)
-    return 1.0 / np.real(a.conj() @ R_inv_a)
 
 
 def lsmi_power(R, a, beta):
@@ -112,46 +84,6 @@ def esb_power(R, a, n_signal):
     a_proj_norm = np.sqrt(M) * a_proj / np.linalg.norm(a_proj)
     # SCB with projected steering vector
     return scb_power(R, a_proj_norm)
-
-
-def rcb_power(R, a_bar, epsilon, M, return_extra=False):
-    """RCB via Lagrange multiplier (wrapper around existing code)."""
-    if epsilon <= 0:
-        return scb_power(R, a_bar), None, None, a_bar
-
-    d, V = np.linalg.eigh(R)
-    z = V.conj().T @ a_bar
-    z_abs2 = np.abs(z) ** 2
-
-    def g(mu):
-        return np.sum(z_abs2 * (mu / (d + mu)) ** 2)
-
-    mu_high = 1.0
-    while g(mu_high) < epsilon and mu_high < 1e15:
-        mu_high *= 2
-    mu_low, tol = 0.0, 1e-10
-    for _ in range(1000):
-        mu_mid = (mu_low + mu_high) / 2
-        g_mid = g(mu_mid)
-        if abs(g_mid - epsilon) < tol:
-            break
-        if g_mid < epsilon:
-            mu_low = mu_mid
-        else:
-            mu_high = mu_mid
-    mu_opt = (mu_low + mu_high) / 2
-    x = z * d / (d + mu_opt)
-    a_raw = V @ x
-    sigma2_tilde = 1.0 / np.real(np.sum(np.abs(x) ** 2 / d))
-
-    # Scaling correction: normalize to ||a||² = M
-    norm_a = np.linalg.norm(a_raw)
-    a_hat = np.sqrt(M) * a_raw / norm_a
-    sigma2_hat = sigma2_tilde * norm_a ** 2 / M
-
-    if return_extra:
-        return sigma2_hat, mu_opt, epsilon, a_hat
-    return sigma2_hat, None, None, a_hat
 
 
 # =============================================================================

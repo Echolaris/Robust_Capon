@@ -63,7 +63,7 @@ Fig. 6/8 种子敏感性：`make seed-sens` 运行 `sim/run_tsp_seed_sensitivity
 ## 5. TSP 2003 Fig. 1–9 实验
 
 ```bash
-matlab -batch "addpath('core','sim','plot','utils'); run_tsp_fig1_3(); run_tsp_fig5(); run_tsp_fig6(); run_tsp_fig7(); run_tsp_fig8(); run_tsp_fig9();"
+matlab -batch "main_tsp"
 /path/to/python sim/compare_paper_figures.py
 /path/to/python plot/plot_tsp_figures.py
 ```
@@ -90,4 +90,4 @@ matlab -batch "addpath('core','sim','plot','utils'); run_tsp_fig1_3(); run_tsp_f
 - `papers/`：论文 PDF、文本与嵌入图（`papers/figs/extracted/` 为从 PDF 提取的高分辨率图）
 - `archive/course-deliverables/`：原课程作业展示材料（历史归档）
 
-也可以用 `make test`、`make test-arch`、`make sim`、`make finite`、`make cross`、`make tsp`、`make plot-tsp`、`make plot-finite` 或 `make all` 运行（`PYTHON` 变量指定带 numpy/matplotlib 的解释器）。
+也可以用 `make test`、`make test-arch`、`make sim`、`make finite`、`make cross`、`make tsp`、`make plot-tsp`、`make plot-finite` 运行。`make all` 只跑 MATLAB 主流程和读图对照；`make all-python PYTHON=<解释器>` 包含交叉验证和 Python 绘图（`PYTHON` 需带 numpy/matplotlib）。Python 端 RCB 实现统一在 `sim/rcb_python.py`。
