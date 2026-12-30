@@ -33,9 +33,23 @@
 - **有限快拍蒙特卡洛**（$L=10\ldots200$，200 次试验，种子 `20261230`）：小快拍时 SCB 方差极大；RCB 在 $K=1,3$ 时接近 $20\,\mathrm{dB}$，但在 $K=8,L=10$ 时因样本协方差病态而明显偏低（约 $11.5$–$12.0\,\mathrm{dB}$）。这是本次复现中补充的边界发现。
 - **MATLAB/Python 一致性**：3 组样例的功率、乘子、导向矢量相对误差 $\sim10^{-14}$。
 - **SDP vs 拉格朗日**：安装 SeDuMi 后功率差约 $1.5\times10^{-4}\,\mathrm{dB}$，导向矢量相对误差 $8.4\times10^{-5}$，两者一致。
-- **TSP 长文实验**：Fig. 5（固定对角加载）、Fig. 6（五信号成像）、Fig. 7–9（平坦椭球 vs 球形 RCB）已复现；67 个读图锚点对照中位绝对差 $0.17\,\mathrm{dB}$。
+- **TSP 长文实验**：Fig. 5（固定对角加载）、Fig. 6（五信号成像）、Fig. 7–9（平坦椭球 vs 球形 RCB）已复现；67 个读图锚点对照中位绝对差 $0.17\,\mathrm{dB}$（见 `results/tsp/paper_comparison.csv`）。
 - **复现差异**：TSP Fig. 1/3 中 $N<M$ 的 RCB 点在秩亏样本协方差上按论文式 (24) 无解，记录为 NaN，详见 `notes.md` 第 6 节。
 - **未完成**：论文图表的全自动曲线数字化；TSP Fig. 1/3 $N<M$ 段的作者实现细节。
+
+## 结果速览
+
+| 项目 | 论文/预期 | 当前复现结果 | 证据 |
+|---|---|---|---|
+| 理论协方差失配（$\Delta=0.2^\circ$） | SCB 低估、RCB 恢复约 $20\,\mathrm{dB}$ | SCB $K=1,3,8$ 约 $17.10/17.38/18.81\,\mathrm{dB}$；RCB 约 $20\,\mathrm{dB}$ | `audit.md` A7、`main_simulation.m` |
+| 对角加载等价 | RCB 等价于精确加载的对角加载 | 权重余弦相似度 $1.000000000000$ | `test_archaeology.m` Test 1 |
+| SDP vs 拉格朗日 | 两者一致 | 功率差 $1.5\times10^{-4}\,\mathrm{dB}$ | `test_archaeology.m` Test 4 |
+| TSP Fig. 5 固定对角加载 | SNR 20 dB 时 RCB 加载量约 1700 | 1699.4；SINR/功率曲线一致 | `results/tsp/fig5_diagonal_loading.csv` |
+| TSP Fig. 7 平坦椭球 vs 球形 | flat 约 $20\,\mathrm{dB}$ | flat $19.6$–$20.4\,\mathrm{dB}$ | `results/tsp/fig7_ellipsoid_k.csv` |
+| TSP Fig. 9 功率 vs 快拍数 | $K=1/8$ 曲线 | 与图中一致（如 $K=8,N=100$ flat $20.0\,\mathrm{dB}$） | `results/tsp/fig9_snapshots.csv` |
+| 读图锚点对照 | — | 67 个可比点，绝对差中位 $0.17\,\mathrm{dB}$，最大 $3.79\,\mathrm{dB}$ | `results/tsp/paper_comparison.csv` |
+| 有限快拍边界 | 小快拍 RCB 仍稳健 | $K=8,L=10$ 时 RCB 约 $11.5$–$12.0\,\mathrm{dB}$（失效边界） | `results/finite_sample/summary.csv`、`notes.md` 第 4 节 |
+| $N<M$ 的 RCB | 论文图中约 $7$–$9\,\mathrm{dB}$ | 按式 (24) 在秩亏 $\hat{\mathbf{R}}$ 上无解，记录 NaN | `notes.md` 第 6 节、`audit.md` A13 |
 
 ## 功能与代码结构
 
@@ -45,12 +59,12 @@
 ├── notes.md                    # 记号歧义、实现陷阱、实验记录、待办
 ├── audit.md                    # 主张—代码—实验—结论审计表
 ├── REPRODUCE.md                # 复现命令与环境
-├── Makefile                    # test / sim / finite / cross / plot-finite
+├── Makefile                    # test / test-arch / sim / finite / cross / tsp / plot-tsp / plot-finite / all
 ├── main_simulation.m           # 理论协方差全部场景
 ├── main_finite_sample.m        # 有限快拍蒙特卡洛
 ├── config.m                    # 仿真参数
-├── test_verify.m               # 基础验证（8 项）
-├── test_archaeology.m          # 考古新增验证（对角加载、椭球、KKT）
+├── test_verify.m               # 基础验证（9 项）
+├── test_archaeology.m          # 考古新增验证（对角加载、椭球、平坦椭球、KKT、SDP，7 项）
 ├── core/
 │   ├── steering_vector.m       # 均匀线阵导向矢量
 │   ├── generate_covariance.m   # 理论协方差矩阵
@@ -85,13 +99,33 @@
 ├── docs/
 │   ├── methodology.md          # 复现考古方法与清单
 │   └── provenance.md           # 来源、环境、随机性记录
-├── papers/                     # 论文 PDF、文本、嵌入图（见 docs/provenance.md）
-├── results/tsp/                # TSP Fig. 1–9 复现数据、图与对照表
+├── papers/                     # 本地论文副本（不随仓库分发；引用见 paper.md）
+├── results/tsp/                # TSP 实验 CSV 与对照表（图由 make plot-tsp 生成）
 ├── archive/course-deliverables/# 原课程作业展示材料（历史归档）
 └── LICENSE                     # MIT
 ```
 
 ## 快速开始
+
+最短路径（MATLAB + 带 numpy/matplotlib 的 Python）：
+
+```bash
+# 0) Python 依赖（已有环境可跳过）
+python3 -m pip install -r requirements.txt
+
+# 1) 基础验证与考古验证
+make test test-arch
+
+# 2) TSP 长文 Fig. 1–9 实验 + 读图对照 + 绘图
+make tsp PYTHON=python3
+make plot-tsp PYTHON=python3
+
+# 3) 看结果
+# results/tsp/paper_comparison.csv（逐点对照）
+# results/tsp/figures/*.png（复现图）
+```
+
+如果使用虚拟环境或指定解释器，把 `PYTHON` 换成对应路径。逐条命令如下：
 
 ```bash
 # 基础验证与考古验证

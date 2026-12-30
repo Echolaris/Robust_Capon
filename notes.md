@@ -123,3 +123,21 @@ $$
 g_\infty=\sum_{\gamma_i=0}\rho_i.
 $$
 当 $\epsilon<g_\infty$ 时不存在 $\lambda>0$ 使 $g(\lambda)=\epsilon$；对 $N=2,5$ 且 $\epsilon=0.5$ 或 $2.5$，该条件通常不满足。等价地，SDP 约束要求 $\mathbf{a}$ 落在 $\hat{\mathbf{R}}$ 的值域内，而 $\|\mathbf{a}-\bar{\mathbf{a}}\|^2\le\epsilon$ 的球与值域不相交。因此论文图中 $N<M$ 的 RCB 点无法由文中公式直接得到，推测作者使用了未说明的样本协方差正则化或不同的数值实现；本仓库在 `run_tsp_fig1_3.m` 中对 $N<M$ 记录 NaN，并在对照表中标注。$N\ge M$ 的 RCB 点与论文一致（如 Fig. 1(a) $N=20$：$9.63$ vs 图中约 $9.9\,\mathrm{dB}$）。
+
+## 7. 检索记录与公开复现调查
+
+检索日期：2026-12-30。
+
+| 渠道 | 检索式/入口 | 结果 |
+|---|---|---|
+| Crossref | 标题检索 `Comments on Robust Capon beamforming`、`Corrections to On robust Capon beamforming and diagonal loading` | 未发现公开 comment/erratum；检索非穷尽 |
+| OpenAlex | DOI `10.1109/TSP.2003.812831` | 被引 1588 次，FWCI 47.6 |
+| OpenAlex | DOI `10.1109/LSP.2003.811637` | 被引 429 次，FWCI 17.4 |
+| OpenAlex | DOI `10.1109/ICASSP.2003.1199947` | 被引 38 次，FWCI 0.45 |
+| GitHub 仓库搜索 | `robust capon beamforming` | 1 个仓库：`nicocamba/multiantenna-robust-capon`（Python 学习型复现，0 star） |
+| GitHub 仓库搜索 | `robust capon` | 2 个仓库：上述仓库与 `Echolaris/Robust_Capon`（本仓库） |
+| GitHub 仓库搜索 | `robust adaptive beamforming` | 14 个仓库，多为算法实现/论文代码，未发现同格式的“主张—代码—实验审计”考古仓库 |
+| GitHub 仓库搜索 | `reproduction archaeology`、`replication archaeology`、`算法考古` | 结果多为真实考古学或通用可复现研究；相邻项目如 `Hassanforeman/subsurface-sar-tomo`、`nickfast2025/AlgoDig`、`PaddySun/Stu-Agent-OmniArch` |
+| IEEE Xplore | 尚未检索 | 待补；正式引用前应核对 |
+
+说明：GitHub 仓库搜索只匹配仓库名/描述/README，未做需要认证的 code search；检索存在遗漏。OpenAlex 引用数通常低于 Google Scholar，仅作可复现的公开指标。

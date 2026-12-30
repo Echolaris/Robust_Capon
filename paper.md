@@ -11,6 +11,16 @@
 
 作者顺序在短稿和长文之间不同（短稿 Stoica–Wang–Li，长文 Li–Stoica–Wang）。两篇内容高度重叠，引用时应写明使用的是哪一篇的公式和实验设置。Crossref 标题检索（2026-12-30）未发现针对这两篇的公开 comment/erratum；检索不是穷尽的，投稿或正式引用前应再核对 IEEE Xplore 记录。
 
+### 1.1 版本差异与覆盖范围
+
+| 版本 | 定位 | 主要新增/差异 | 本仓库覆盖 |
+|---|---|---|---|
+| SPL 2003 短稿 | 4 页快报 | RCB 基本思想、SDP 形式、理论协方差数值算例（$K=1\ldots8$）；平坦椭球留待长文 | 理论协方差功率–$\epsilon$ 曲线、波束图、缩放校正 |
+| TSP 2003 长文 | 14 页长文 | 完整推导、对角加载等价、非退化/平坦椭球、样本协方差 Fig. 1–9、附录 A–C | 全部核心公式与 Fig. 1–9；$N<M$ 的 RCB 差异见 `notes.md` 第 6 节 |
+| ICASSP 2003 会议版 | 4 页会议版 | 长文的会议压缩版；目前只有元数据，未获取全文逐条核对 | 未逐条对照 |
+| 2005 专著章节 | Wiley 章节 | 长文的教程化扩展；目前只有元数据，未获取全文逐条核对 | 未逐条对照 |
+
+引用口径：理论公式与 Fig. 1–9 统一以 TSP 2003 长文为准；SPL 2003 短稿用于核对早期表述。ICASSP/专著章节的全文差异仍待补。
 ## 2. 问题与模型
 
 阵列接收协方差矩阵（论文数值示例）：
@@ -75,6 +85,7 @@ $$
 | SCB 功率 | `core/scb_power.m` | $\hat\sigma^2=1/(\mathbf{a}^H\mathbf{R}^{-1}\mathbf{a})$ |
 | RCB 拉格朗日求解 | `core/rcb_lagrange.m` | 特征分解 + 一维二分；变量 `mu` 是论文 $\lambda$ 的倒数（见 `notes.md`） |
 | 椭球不确定集 RCB | `core/rcb_ellipsoid.m` | 通过 $b=C^{-1/2}a$ 化为球形 RCB；$C=\epsilon I$ 退化为球形解 |
+| 平坦椭球不确定集 RCB | `core/rcb_flat_ellipsoid.m` | 按式 (37)–(55) 解 $a=B u+\bar a$；用于 TSP Fig. 7–9 |
 | 缩放模糊校正 | `core/scaling_correction.m` | 归一化 $\|\hat{\mathbf{a}}\|^2=M$，并同步缩放功率 |
 | 对角加载等价验证 | `test_archaeology.m` Test 1 | 验证权重与 $(\mathbf{R}+\mu\mathbf{I})^{-1}\bar{\mathbf{a}}$ 同向 |
 | SDP 交叉验证 | `core/rcb_sdp.m` | 需 SeDuMi；本地已安装，Scenario C / Test 4 与拉格朗日法一致 |
@@ -83,6 +94,25 @@ $$
 | 波束方向图 | `sim/run_beam_pattern.m` | SCB vs RCB |
 | 有限快拍蒙特卡洛 | `sim/run_finite_sample.m`、`main_finite_sample.m` | 本次新增，见 `notes.md` 第 4 节 |
 | MATLAB/Python 一致性 | `sim/verify_cross_language.m`、`sim/cross_language_eval.py` | 本次新增 |
+
+### 3.1 关键公式编号与页码映射
+
+| 论文位置 | 内容 | 代码/实验 |
+|---|---|---|
+| TSP Eq. (1)–(3), p.1702–1703 | 协方差模型、$\|\mathbf{a}_0\|^2=M$、样本协方差 $\hat{\mathbf{R}}$ | `core/generate_covariance.m`、`core/steering_vector.m`、`sim/run_finite_sample.m`、`sim/run_tsp_fig1_3.m` |
+| TSP Eq. (4), p.1703 | 椭球不确定集 | `core/rcb_ellipsoid.m`、`core/rcb_flat_ellipsoid.m` |
+| TSP Eq. (5)–(7), p.1703–1704 | SCB 优化与功率估计 | `core/scb_power.m` |
+| TSP Eq. (8)–(9), p.1704 | RCB 最大功率/最小二次型形式 | `core/rcb_lagrange.m`、`core/rcb_sdp.m` |
+| TSP Eq. (10)–(14), p.1704 | 椭球到球形约束的变换 | `core/rcb_ellipsoid.m` |
+| TSP Eq. (15), p.1704 | 排除平凡解条件 $\|\bar{\mathbf{a}}\|^2>\epsilon$ | `core/rcb_lagrange.m` 的 `epsilonOutOfRange` 检查 |
+| TSP Eq. (16)–(26), p.1704 | 球形 RCB 的拉格朗日推导、$g(\lambda)$ 与二分区间 | `core/rcb_lagrange.m`（代码变量 `mu` $=1/\lambda$） |
+| TSP Eq. (27)–(30), p.1705 | $\lambda$ 区间、$\hat{\mathbf{a}}$、$\tilde\sigma^2$ 与缩放校正 | `core/rcb_lagrange.m`、`core/scaling_correction.m` |
+| TSP Eq. (31)–(34), p.1705 | 权重向量与 SINR 定义 | `sim/run_tsp_fig5.m`、`sim/run_tsp_fig8.m` |
+| TSP Eq. (35)–(36), p.1705 | 一般椭球排除平凡解条件 | `core/rcb_ellipsoid.m` 的 `trivialSolution` 检查 |
+| TSP Eq. (37)–(55), p.1706 | 平坦椭球 RCB 算法 | `core/rcb_flat_ellipsoid.m` |
+| TSP Eq. (56)–(57), p.1706 | 波形估计权重恒等式 | 未实现（本项目只做功率估计） |
+| TSP Eq. (58), p.1707 | 数值实验的不确定集与 $\epsilon_0$ | `utils/compute_epsilon0.m` |
+| TSP Fig. 1–9, p.1707–1712 | 样本协方差、固定加载、成像、平坦椭球实验 | `sim/run_tsp_fig*.m` |
 
 ## 4. 论文数值实验与复现状态
 
@@ -102,7 +132,7 @@ $$
 | 缩放模糊校正前后功率对比 | 已复现 |
 | 拉格朗日 vs SDP | 已复现：安装 SeDuMi 后功率差 $1.49\times10^{-4}\,\mathrm{dB}$，导向矢量相对误差 $8.36\times10^{-5}$ |
 | 对角加载等价 | 已复现（`test_archaeology.m` Test 1，余弦相似度 1.0） |
-| 椭球不确定集 | 已实现并验证退化与 KKT（`test_archaeology.m` Test 2/3）；无数值算例对照 |
+| 椭球不确定集 | 已实现并验证退化与 KKT（`test_archaeology.m` Test 2/3/5/6）；平坦椭球有 TSP Fig. 7–9 数值算例对照 |
 | 有限快拍 / 蒙特卡洛统计 | 本次新增；论文“小样本”结论的统计验证 |
 | TSP Fig. 1 / Fig. 3：功率 vs 快拍数 $N$ | 已复现 $N\ge M$ 段（`sim/run_tsp_fig1_3.m`）；$N<M$ 段论文公式在秩亏 $\hat R$ 上无解，见 `notes.md` 第 6 节 |
 | TSP Fig. 5：固定对角加载 vs RCB | 已复现（`sim/run_tsp_fig5.m`）；加载量、SINR、功率三项均对照，固定加载功率用 $w^H R w$ |
@@ -116,8 +146,15 @@ $$
 - 有限快拍（$L=10\ldots200$，200 次蒙特卡洛）下，SCB 在小快拍时方差极大；RCB 在 $K=1,3$ 时保持接近 $20\,\mathrm{dB}$，在 $K=8,L=10$ 时仍明显偏低（约 $11.5\,\mathrm{dB}$），说明干扰数接近阵元数且快拍不足时 RCB 也会失效，这一边界在论文叙述中没有单独量化。
 - MATLAB 与 Python 两套实现在 3 组样例上功率相对误差 $\sim10^{-14}$，导向矢量相对误差 $\sim10^{-14}$，可作为后续修改的回归检查。
 - 对角加载等价：RCB 权重与加载协方差 $(\mathbf{R}+\mu\mathbf{I})^{-1}\bar{\mathbf{a}}$ 同向（余弦相似度 $1.000000000000$），加载量 $\mu$ 即二分求解变量，与论文 $\lambda$ 互为倒数。
-- 椭球不确定集：`core/rcb_ellipsoid.m` 在 $\mathbf{C}=\epsilon\mathbf{I}$ 时与球形解一致（相对误差 $\sim10^{-12}$）；一般椭球满足约束误差 $2.7\times10^{-11}$、KKT 相对残差 $2.4\times10^{-11}$。论文的数值算例只用了球形约束，椭球部分没有对应的论文数值图可比对。
+- 椭球不确定集：`core/rcb_ellipsoid.m` 在 $\mathbf{C}=\epsilon\mathbf{I}$ 时与球形解一致（相对误差 $\sim10^{-12}$）；一般椭球满足约束误差 $2.7\times10^{-11}$、KKT 相对残差 $2.4\times10^{-11}$。论文的数值算例只用了球形约束；平坦椭球部分已用 TSP Fig. 7–9 对照。
 - SDP 与拉格朗日法：安装 SeDuMi 后，`test_archaeology.m` Test 4 与 `main_simulation.m` Scenario C 均通过；功率差约 $1.5\times10^{-4}\,\mathrm{dB}$，导向矢量相对误差 $8.4\times10^{-5}$，与论文“两者一致”的结论相符。
 - TSP 长文数值实验：Fig. 5（固定对角加载）、Fig. 6（五信号成像）、Fig. 7–9（平坦椭球 vs 球形）均已复现，锚点对照见 `results/tsp/paper_comparison.csv`，中位绝对差 $0.17\,\mathrm{dB}$。
 - **复现差异**：TSP Fig. 1 / Fig. 3 中 $N<M$ 的 RCB 点在论文图上约为 $7$–$9\,\mathrm{dB}$，但论文式 (24) 在秩亏 $\hat{\mathbf{R}}$ 上要求 $\epsilon$ 大于零特征值子空间投影，否则无 $\lambda>0$ 解；本仓库按原式记录为 NaN，未用未记录的正则化强行拟合。详见 `notes.md` 第 6 节。
 - **实现细节**：Fig. 5 中固定对角加载的功率估计采用加载权重的实际输出功率 $w^H\mathbf{R}w$（而 RCB 用式 (28) 的缩放校正功率）；这是由图中数值反推确认的约定。
+
+## 6. 文献谱系与后续影响
+
+- **前置工作**：Capon (1969) 的 MVDR/Capon 波束形成；Cox (1973)、Cox–Zeskind–Owen (1987)、Carlson (1988) 关于失配敏感性与对角加载的讨论；Marzetta (1983) 的协方差拟合解释（TSP 参考文献 [3]、[6]、[18]、[19]、[27]）。
+- **同期独立路线**：Vorobyov–Gershman–Luo 的 worst-case 性能优化（TSP [8]；正式出版为 IEEE TSP 51(2):313–324, 2003）和 Lorenz–Boyd 的 robust minimum variance / GPS 阵列鲁棒波束形成（TSP [9]、[28]；正式出版为 IEEE TSP 53(5):1684–1696, 2005）。TSP 附录 A、C 证明 RCB 与这两类方法的权重向量相同，但 RCB 用 $O(M^3)$ 的闭式/一维求根，不需要迭代 SOCP。
+- **后续影响**：截至 2026-12-30，OpenAlex 记录 TSP 长文被引 1588 次（FWCI 47.6）、SPL 短稿 429 次（FWCI 17.4）。后续工作大体沿三条线展开：更一般的导向矢量不确定集与 worst-case 设计、基于协方差矩阵重建/导向矢量估计的鲁棒波束形成、以及 RCB 在雷达/声呐/超声/通信中的工程应用。本项目只复现 2003 年两篇原文，不逐一复现后续文献。
+- **待补**：ICASSP 2003 与 2005 专著章节的全文核对；IEEE Xplore 上的 comment/erratum 检索；后续文献的逐条引用与差异表。
