@@ -63,26 +63,25 @@ for ci = 1:numel(cases)
         for t = 1:opts.trials
             Z = (randn(M, N) + 1j * randn(M, N)) / sqrt(2);
             X = Lc * Z;
+            % 保留随机数顺序。秩亏情形需逐样本判断可解性，本实验跳过。
+            if N < M
+                n_fail_rcb = NaN;
+                continue;
+            end
             R_hat = (X * X') / N;
             R_hat = (R_hat + R_hat') / 2;
 
             [p_scb, ~] = scb_power(R_hat, a_bar);
             scb_vals(t) = pow2db(real(p_scb));
 
-            % N < M 时 R_hat 秩亏，论文式 (24) 对零特征值项无解；
-            % 这里不强行正则化，记录为 NaN（见 notes.md 的复现差异说明）
-            if N >= M
-                try
-                    [~, ~, ~, info] = rcb_lagrange(R_hat, a_bar, c.epsilon, M);
-                    if ~info.converged
-                        n_fail_rcb = n_fail_rcb + 1;
-                    else
-                        rcb_vals(t) = pow2db(real(info.sigma2_hat));
-                    end
-                catch
+            try
+                [~, ~, ~, info] = rcb_lagrange(R_hat, a_bar, c.epsilon, M);
+                if ~info.converged
                     n_fail_rcb = n_fail_rcb + 1;
+                else
+                    rcb_vals(t) = pow2db(real(info.sigma2_hat));
                 end
-            else
+            catch
                 n_fail_rcb = n_fail_rcb + 1;
             end
         end

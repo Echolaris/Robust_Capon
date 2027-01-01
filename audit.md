@@ -21,11 +21,11 @@
 | A10 | 有限快拍下 RCB 的鲁棒性（论文“小样本”叙述） | `paper.md` 第 4 节；`notes.md` 第 4 节 | `main_finite_sample.m`、`sim/run_finite_sample.m` | 200 次蒙特卡洛：$K=1,3$ 时 RCB 接近 $20\,\mathrm{dB}$；$K=8,L=10$ 时 RCB 仅约 $11.5$–$12.0\,\mathrm{dB}$ | 已复现 + 新发现 |
 | A11 | MATLAB 与 Python 实现一致 | `paper.md` 第 3 节 | `sim/verify_cross_language.m`、`sim/cross_language_eval.py` | 3 组样例功率/乘子/导向矢量相对误差 $\sim10^{-14}$ | 已复现 |
 | A12 | 论文版本与公开勘误信息 | `paper.md` 第 1 节 | Crossref 元数据 + IEEE Xplore `/rest/search`（2026-12-30） | 确认 SPL/TSP/ICASSP/专著章节 DOI；Crossref `relation`/`update-to` 为空；IEEE Xplore `"Robust Capon"` 148 条结果标题及精确 comment/erratum 查询均无 comment/erratum | 已复现（检索非绝对穷尽） |
-| A13 | TSP Fig. 1 / Fig. 3：SCB、RCB 功率 vs 快拍数 $N$ | `paper.md` 第 4 节；TSP Sec. IV | `sim/run_tsp_fig1_3.m` | $N\ge M$ 与论文一致（如 Fig. 1(a) $N=20$：$9.63$ vs 约 $9.9\,\mathrm{dB}$）；$N<M$ 时论文式 (24) 在秩亏 $\hat{\mathbf{R}}$ 上无解，记录为 NaN | 部分复现 + 新发现 |
+| A13 | TSP Fig. 1 / Fig. 3 功率估计 | TSP Sec. IV | `sim/run_tsp_fig1_3.m` | 只统计 $N\ge M$。Fig. 1(a) 的 $N=20$ 点为 9.63 dB，论文约 9.9 dB | 部分复现 |
 | A14 | TSP Fig. 5：固定对角加载 vs RCB（加载量、SINR、功率） | `paper.md` 第 4 节；TSP Sec. IV | `sim/run_tsp_fig5.m` | 加载量 SNR 20 dB 约 $1699$（图中约 $1700$）；SINR、功率曲线一致；固定加载功率用 $w^H R w$ | 已复现 |
 | A15 | TSP Fig. 6：五信号成像示例 | `paper.md` 第 4 节；TSP Sec. IV | `sim/run_tsp_fig6.m` | 5 个峰位与峰高与图中一致（$30,15,40,35,20\,\mathrm{dB}$）；SCB 严重低估，DAS 分辨率差 | 已复现 |
 | A16 | TSP Fig. 7 / Fig. 8 / Fig. 9：平坦椭球 vs 球形 RCB vs SCB | `paper.md` 第 4 节；TSP Sec. IV | `core/rcb_flat_ellipsoid.m`、`sim/run_tsp_fig7.m`、`run_tsp_fig8.m`、`run_tsp_fig9.m` | Fig. 7 flat $19.6$–$20.4\,\mathrm{dB}$；Fig. 9 K=1/8 与图中一致 | 已复现 |
-| A17 | 论文图表逐点数值对照 | `docs/methodology.md` | `results/tsp/paper_figure_readouts.csv`、`sim/compare_paper_figures.py` | 67 个可比锚点，绝对差中位数 $0.17\,\mathrm{dB}$，最大 $3.79\,\mathrm{dB}$（Fig. 3(a) $N=10$ SCB 病态） | 已复现（人工读图锚点对照） |
+| A17 | 论文图表逐点数值对照 | `docs/methodology.md` | `results/tsp/paper_figure_readouts.csv`、`sim/compare_paper_figures.py` | 63 个 dB 可比锚点，绝对差中位数 $0.17\,\mathrm{dB}$，最大 $3.79\,\mathrm{dB}$（Fig. 3(a) $N=10$ SCB 病态） | 已复现（人工读图锚点对照） |
 | A18 | $\epsilon\ge\|\bar{\mathbf{a}}\|^2$ 的边界行为 | `paper.md` 式 (15)；TSP 式 (36) | `core/rcb_lagrange.m`、`core/rcb_ellipsoid.m`、`test_verify.m` Test 9、`test_archaeology.m` Test 7 | 显式报错（平凡解 $\mathbf{a}=0$，功率无界），不再静默发散 | 已修正 |
 
 ## 关键差异与限制
@@ -33,5 +33,5 @@
 1. **论文中的图/表数值对照方式**：`results/tsp/paper_comparison.csv` 使用从论文嵌入图读取的锚点做对照（人工读数约 $\pm0.5\,\mathrm{dB}$）；Fig. 6 的扰动实现依赖随机种子，峰高可能有 $1\,\mathrm{dB}$ 级波动。
 2. **SDP 路径**：本地已从 GitHub 克隆 SeDuMi 到 `third_party/sedumi`（gitignored）并编译 mex，`core/rcb_sdp.m` 与拉格朗日法在 Scenario C/Test 4 中一致；新环境需重新安装 SeDuMi，见 `REPRODUCE.md`。
 3. **平坦椭球与球形约束**：TSP Fig. 7–9 已用 `core/rcb_flat_ellipsoid.m` 复现；球形约束的 $\epsilon$ 按论文取 $B$ 两列范数平方的较大者。
-4. **有限快拍的新发现**：$K=8, L=10$（快拍数等于阵元数）时样本协方差接近奇异，RCB 也明显失效；TSP Fig. 1/3 的 $N<M$ 段则因秩亏 $\hat{\mathbf{R}}$ 使式 (24) 无解，论文未说明其处理方式。
+4. 在 $K=8, L=10$ 的有限快拍实验中，RCB 也出现明显误差。Fig. 1/3 的 $N<M$ 段未计算。
 5. **随机性**：有限快拍与 TSP 蒙特卡洛依赖种子和试验次数；当前固定种子 `20261230`、200 次（有限快拍）或 100 次（TSP），重跑应一致。

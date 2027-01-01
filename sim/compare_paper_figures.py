@@ -57,8 +57,8 @@ for r in readouts:
                 and abs(float(row['N']) - x_val) < 1e-6]
         if cand:
             sim = as_float(cand[0][col])
-            if sim != sim:
-                note += ' | N<M: paper formula has no solution (NaN)'
+            if sim != sim and cand[0]['n_fail_rcb'].lower() == 'nan':
+                note += ' | N<M: skipped by this experiment'
 
     elif fig == 'fig5':
         mode = 'soi_sweep' if panel in ('a', 'c', 'e') else 'noise_sweep'
@@ -96,8 +96,10 @@ with open(out_path, 'w', newline='') as f:
     w.writeheader()
     w.writerows(out_rows)
 
-valid = [r for r in out_rows if r['diff_dB'] == r['diff_dB']]
-print(f'Wrote {out_path}: {len(out_rows)} rows, {len(valid)} comparable')
+# 对角加载量是线性值，单独保留在 CSV，不参与 dB 误差汇总。
+valid = [r for r in out_rows if not r['series'].endswith('_loading')
+         and r['diff_dB'] == r['diff_dB']]
+print(f'Wrote {out_path}: {len(out_rows)} rows, {len(valid)} comparable in dB')
 if valid:
     diffs = sorted(abs(r['diff_dB']) for r in valid)
     print(f'abs diff (dB): median={diffs[len(diffs)//2]:.2f}, '

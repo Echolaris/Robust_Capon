@@ -114,4 +114,9 @@ end
 assert(threw_ell, 'ellipsoid containing origin should raise trivialSolution');
 fprintf('Test 7 PASSED: rcb_ellipsoid rejects ellipsoid containing origin\n');
 
+% Test 8: 投影系数为零，但平坦椭球不经过原点。
+[~, ~, ~, info_off] = rcb_flat_ellipsoid(eye(2), [0; 1], [1; 0], 2);
+assert(norm(info_off.a_hat_raw - [0; 1]) < 1e-12);
+fprintf('Test 8 PASSED: flat ellipsoid outside origin\n');
+
 fprintf('\nAll archaeology tests PASSED!\n');

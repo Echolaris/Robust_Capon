@@ -70,7 +70,7 @@ matlab -batch "main_tsp"
 
 输出在 `results/tsp/`：
 
-- `fig1_3_snapshots.csv`：TSP Fig. 1/3 功率 vs 快拍数；$N<M$ 的 RCB 记为 NaN（见 `notes.md` 第 6 节）。
+- `fig1_3_snapshots.csv` 对 $N<M$ 跳过 SCB 和 RCB，输出 NaN（包括失败计数）。见 `notes.md` 第 6 节。
 - `fig5_diagonal_loading.csv`：固定对角加载 vs RCB 的加载量、SINR、功率。
 - `fig6_imaging.csv`：五信号成像扫描。
 - `fig7_ellipsoid_k.csv`、`fig8_beampatterns.csv`、`fig9_snapshots.csv`：平坦椭球 vs 球形 RCB vs SCB。

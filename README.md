@@ -33,8 +33,8 @@
 - **有限快拍蒙特卡洛**（$`L=10\ldots200`$，200 次试验，种子 `20261230`）：小快拍时 SCB 方差极大；RCB 在 $`K=1,3`$ 时接近 $`20\,\mathrm{dB}`$，但在 $`K=8,L=10`$ 时因样本协方差病态而明显偏低（约 $`11.5`$–$`12.0\,\mathrm{dB}`$）。这是本次复现中补充的边界发现。
 - **MATLAB/Python 一致性**：3 组样例的功率、乘子、导向矢量相对误差 $`\sim10^{-14}`$。
 - **SDP vs 拉格朗日**：安装 SeDuMi 后功率差约 $`1.5\times10^{-4}\,\mathrm{dB}`$，导向矢量相对误差 $`8.4\times10^{-5}`$，两者一致。
-- **TSP 长文实验**：Fig. 5（固定对角加载）、Fig. 6（五信号成像）、Fig. 7–9（平坦椭球 vs 球形 RCB）已复现；67 个读图锚点对照中位绝对差 $`0.17\,\mathrm{dB}`$（见 `results/tsp/paper_comparison.csv`）。
-- **复现差异与范围**：TSP Fig. 1/3 中 $`N<M`$ 的 RCB 点在秩亏样本协方差上按论文式 (24) 无解，记录为 NaN（详见 `notes.md` 第 6 节）；ICASSP 2003 / 2005 专著章节仅记录元数据。
+- **TSP 长文实验**：Fig. 5（固定对角加载）、Fig. 6（五信号成像）、Fig. 7–9（平坦椭球 vs 球形 RCB）已复现；63 个 dB 读图锚点对照中位绝对差 $`0.17\,\mathrm{dB}`$（见 `results/tsp/paper_comparison.csv`）。
+- **复现范围**：TSP Fig. 1/3 仅统计快拍数不小于阵元数的情形。秩亏时是否有解取决于零空间投影，见 `notes.md` 第 6 节。ICASSP 2003 和 2005 专著章节仅记录元数据。
 
 ## 结果速览
 
@@ -46,9 +46,9 @@
 | TSP Fig. 5 固定对角加载 | SNR 20 dB 时 RCB 加载量约 1700 | 1699.4；SINR/功率曲线一致 | `results/tsp/fig5_diagonal_loading.csv` |
 | TSP Fig. 7 平坦椭球 vs 球形 | flat 约 $`20\,\mathrm{dB}`$ | flat $`19.6`$–$`20.4\,\mathrm{dB}`$ | `results/tsp/fig7_ellipsoid_k.csv` |
 | TSP Fig. 9 功率 vs 快拍数 | $`K=1/8`$ 曲线 | 与图中一致（如 $`K=8,N=100`$ flat $`20.0\,\mathrm{dB}`$） | `results/tsp/fig9_snapshots.csv` |
-| 读图锚点对照 | — | 67 个可比点，绝对差中位 $`0.17\,\mathrm{dB}`$，最大 $`3.79\,\mathrm{dB}`$ | `results/tsp/paper_comparison.csv` |
+| 读图锚点对照 | — | 63 个 dB 可比点，绝对差中位 $`0.17\,\mathrm{dB}`$，最大 $`3.79\,\mathrm{dB}`$ | `results/tsp/paper_comparison.csv` |
 | 有限快拍边界 | 小快拍 RCB 仍稳健 | $`K=8,L=10`$ 时 RCB 约 $`11.5`$–$`12.0\,\mathrm{dB}`$（失效边界）；多种子 95% CI 见 `results/finite_sample_seeds/summary.csv` | `results/finite_sample/summary.csv`、`notes.md` 第 4 节 |
-| $`N<M`$ 的 RCB | 论文图中约 $`7`$–$`9\,\mathrm{dB}`$ | 按式 (24) 在秩亏 $`\hat{\mathbf{R}}`$ 上无解，记录 NaN | `notes.md` 第 6 节、`audit.md` A13 |
+| $N<M$ | 论文 Fig. 1/3 给出 RCB 结果 | 本实验跳过，记为 NaN | `notes.md` 第 6 节 |
 
 ## 功能与代码结构
 
@@ -65,7 +65,7 @@
 ├── main_tsp.m                  # TSP 2003 Fig. 1–9 统一入口
 ├── config.m                    # 仿真参数
 ├── test_verify.m               # 基础验证（9 项）
-├── test_archaeology.m          # 补充验证（对角加载、椭球、平坦椭球、KKT、SDP，7 项）
+├── test_archaeology.m          # 补充验证（对角加载、椭球、平坦椭球、KKT、SDP，8 项）
 ├── core/
 │   ├── steering_vector.m       # 均匀线阵导向矢量
 │   ├── generate_covariance.m   # 理论协方差矩阵

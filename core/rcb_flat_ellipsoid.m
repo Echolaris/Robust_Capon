@@ -29,7 +29,9 @@ a_tilde = B' * Rinv * a_bar;
 
 % 论文式 (45)：排除平凡解 a = 0
 u_triv = -pinv(B) * a_bar;
-if norm(u_triv)^2 <= 1 + 1e-12
+% 式 (43) 要求 -a_bar 位于 B 的值域内。
+reachable = norm(B*u_triv + a_bar) <= 1e-12 * norm(a_bar);
+if reachable && norm(u_triv)^2 <= 1 + 1e-12
     error('rcb_flat_ellipsoid:trivialSolution', ...
         ['||B^+ a_bar||^2 = %.6g <= 1; the flat ellipsoid contains the ' ...
          'origin and the RCB problem has the trivial solution a = 0 ' ...

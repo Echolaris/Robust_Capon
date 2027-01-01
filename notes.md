@@ -131,7 +131,7 @@ matlab -batch "test_archaeology"
 
 ### 6.2 对照结果
 
-`sim/compare_paper_figures.py` 把 `results/tsp/paper_figure_readouts.csv`（从论文嵌入图读取的锚点，人工读数约 $\pm0.5\,\mathrm{dB}$）与仿真结果连接，输出 `results/tsp/paper_comparison.csv`。67 个可比锚点的绝对差中位数 $0.17\,\mathrm{dB}$，最大 $3.79\,\mathrm{dB}$（Fig. 3(a) $N=10$ 的 SCB，样本协方差病态、方差大）。Fig. 5 的加载量、SINR、功率与 Fig. 7–9 的曲线均与论文一致。
+`sim/compare_paper_figures.py` 把 `results/tsp/paper_figure_readouts.csv`（从论文嵌入图读取的锚点，人工读数约 $\pm0.5\,\mathrm{dB}$）与仿真结果连接，输出 `results/tsp/paper_comparison.csv`。扣除 4 个线性加载量后，63 个 dB 锚点的绝对差中位数 $0.17\,\mathrm{dB}$，最大 $3.79\,\mathrm{dB}$（Fig. 3(a) $N=10$ 的 SCB，样本协方差病态，且先取 dB 再平均与先平均功率再转 dB 相差 2.78 dB）。Fig. 5 的加载量、SINR、功率与 Fig. 7–9 的曲线均与论文一致。
 
 ### 6.3 两个实现约定
 
@@ -144,7 +144,7 @@ TSP Fig. 1 / Fig. 3 的 RCB 点在 $N=2,5$ 时也画出了约 $7$–$9\,\mathrm{
 $$
 g_\infty=\sum_{\gamma_i=0}\rho_i.
 $$
-当 $\epsilon<g_\infty$ 时不存在 $\lambda>0$ 使 $g(\lambda)=\epsilon$；对 $N=2,5$ 且 $\epsilon=0.5$ 或 $2.5$，该条件通常不满足。等价地，SDP 约束要求 $\mathbf{a}$ 落在 $\hat{\mathbf{R}}$ 的值域内，而 $\|\mathbf{a}-\bar{\mathbf{a}}\|^2\le\epsilon$ 的球与值域不相交。因此论文图中 $N<M$ 的 RCB 点无法由文中公式直接得到，推测作者使用了未说明的样本协方差正则化或不同的数值实现；本仓库在 `run_tsp_fig1_3.m` 中对 $N<M$ 记录 NaN，并在对照表中标注。$N\ge M$ 的 RCB 点与论文一致（如 Fig. 1(a) $N=20$：$9.63$ vs 图中约 $9.9\,\mathrm{dB}$）。
+若名义矢量有非零值域分量，式 (24) 存在唯一有限正根的条件为 $g_\infty<\epsilon<\|\bar{\mathbf a}\|^2$。秩亏时需要逐样本判断。Fig. 1/3 脚本跳过 $N<M$ 的 SCB 和 RCB 样本，功率统计及失败计数记为 NaN，保留随机数顺序。作者对无根样本的处理尚未核实。
 
 ## 7. 检索记录与公开复现调查
 

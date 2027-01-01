@@ -1,27 +1,27 @@
 figure,panel,x_key,x_value,series,paper_dB,sim_dB,diff_dB,note
-fig1,a,N,2.0,RCB,7.0,nan,nan,read from Fig. 1(a) triangle | N<M: paper formula has no solution (NaN)
-fig1,a,N,5.0,RCB,9.2,nan,nan,read from Fig. 1(a) triangle | N<M: paper formula has no solution (NaN)
+fig1,a,N,2.0,RCB,7.0,nan,nan,read from Fig. 1(a) triangle | N<M: skipped by this experiment
+fig1,a,N,5.0,RCB,9.2,nan,nan,read from Fig. 1(a) triangle | N<M: skipped by this experiment
 fig1,a,N,10.0,RCB,9.6,8.950593,-0.6494070000000001,read from Fig. 1(a) triangle
 fig1,a,N,20.0,RCB,9.9,9.631847,-0.26815299999999986,read from Fig. 1(a) triangle
 fig1,a,N,10.0,SCB,-0.5,-2.406024,-1.906024,read from Fig. 1(a) circle
 fig1,a,N,20.0,SCB,7.6,7.361616,-0.23838399999999993,read from Fig. 1(a) circle
 fig1,a,N,50.0,SCB,9.2,9.114849,-0.08515099999999975,read from Fig. 1(a) circle
 fig1,a,N,100.0,SCB,9.9,9.589005,-0.31099500000000013,read from Fig. 1(a) circle
-fig1,b,N,2.0,RCB,6.7,nan,nan,read from Fig. 1(b) triangle | N<M: paper formula has no solution (NaN)
-fig1,b,N,5.0,RCB,9.3,nan,nan,read from Fig. 1(b) triangle | N<M: paper formula has no solution (NaN)
+fig1,b,N,2.0,RCB,6.7,nan,nan,read from Fig. 1(b) triangle | N<M: skipped by this experiment
+fig1,b,N,5.0,RCB,9.3,nan,nan,read from Fig. 1(b) triangle | N<M: skipped by this experiment
 fig1,b,N,10.0,RCB,9.8,9.694269,-0.10573100000000046,read from Fig. 1(b) triangle
 fig1,b,N,20.0,SCB,7.6,7.562411,-0.03758899999999965,read from Fig. 1(b) circle
 fig1,b,N,100.0,SCB,9.9,9.633074,-0.2669259999999998,read from Fig. 1(b) circle
-fig3,a,N,2.0,RCB,7.8,nan,nan,read from Fig. 3(a) triangle | N<M: paper formula has no solution (NaN)
-fig3,a,N,5.0,RCB,9.0,nan,nan,read from Fig. 3(a) triangle | N<M: paper formula has no solution (NaN)
+fig3,a,N,2.0,RCB,7.8,nan,nan,read from Fig. 3(a) triangle | N<M: skipped by this experiment
+fig3,a,N,5.0,RCB,9.0,nan,nan,read from Fig. 3(a) triangle | N<M: skipped by this experiment
 fig3,a,N,10.0,RCB,9.4,9.159061,-0.2409390000000009,read from Fig. 3(a) triangle
 fig3,a,N,20.0,RCB,9.7,9.759377,0.059377000000001345,read from Fig. 3(a) triangle
 fig3,a,N,10.0,SCB,-9.6,-13.394188,-3.794188,read from Fig. 3(a) circle
 fig3,a,N,20.0,SCB,-2.7,-2.352496,0.34750400000000026,read from Fig. 3(a) circle
 fig3,a,N,50.0,SCB,-0.7,-0.720932,-0.02093200000000006,read from Fig. 3(a) circle
 fig3,a,N,100.0,SCB,-0.3,-0.276217,0.023783,read from Fig. 3(a) circle
-fig3,b,N,2.0,RCB,9.2,nan,nan,read from Fig. 3(b) triangle | N<M: paper formula has no solution (NaN)
-fig3,b,N,5.0,RCB,9.8,nan,nan,read from Fig. 3(b) triangle | N<M: paper formula has no solution (NaN)
+fig3,b,N,2.0,RCB,9.2,nan,nan,read from Fig. 3(b) triangle | N<M: skipped by this experiment
+fig3,b,N,5.0,RCB,9.8,nan,nan,read from Fig. 3(b) triangle | N<M: skipped by this experiment
 fig3,b,N,10.0,RCB,10.0,9.39526,-0.6047399999999996,read from Fig. 3(b) triangle
 fig3,b,N,20.0,SCB,-2.7,-2.806931,-0.10693099999999989,read from Fig. 3(b) circle
 fig3,b,N,100.0,SCB,-0.3,-0.350703,-0.050703,read from Fig. 3(b) circle
